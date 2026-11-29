@@ -1,0 +1,56 @@
+# Static checks of zeroos-shell (OS-108); smoke tests stay local (`just smoke`).
+# Runs in the same Fedora 45 toolbox image as the zeroos-dev box, pinned by digest.
+# Until the repository has a main branch, pushes to agent branches run it too.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, "agent/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Shell checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: registry.fedoraproject.org/fedora-toolbox@sha256:b08d62e64ec5fb25a69156d36511183a6051b5fe9361018f8d2694c044e2d9a8
+    steps:
+      - name: Install the check tools (Fedora packages)
+        run: dnf install -y --setopt=install_weak_deps=False git just ShellCheck gitleaks jq qt6-qtdeclarative-devel
+
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Base commit
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          base=${PR_BASE:-$PUSH_BEFORE}
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then base=$(git rev-list --max-parents=0 HEAD | tail -1); fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
+
+      - name: Package metadata
+        run: just metadata
+      - name: QML lint
+        run: just qml
+      - name: ShellCheck
+        run: just shellcheck
+      - name: Whitespace (git diff --check)
+        run: just diff-check
+      - name: Forbidden files
+        run: just files
+      - name: Secrets (gitleaks)
+        run: just secrets

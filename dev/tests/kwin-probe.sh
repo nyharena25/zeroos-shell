@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2154  # run by dev/smoke.sh with bash; $out is exported there
 # Print which KWin scripting and D-Bus APIs this KWin build offers (used to choose the Phase 3 design).
 probe=$(mktemp --suffix=.js)
 cat >"$probe" <<'JS'

@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2154  # run by dev/smoke.sh with bash; $out is exported there
 # Two outputs (run with OUTPUTS=2): the layout engine arranges only the active output's windows,
 # inside that output's area, and leaves the other output alone.
 set -u
@@ -36,7 +37,7 @@ before=$(sed -n 's/^ZMM before konsole //p' <<<"$log")
 after_k=$(sed -n 's/^ZMM after org.kde.konsole [^ ]* //p' <<<"$log")
 [[ -n "$before" && "$before" == "$after_k" ]] && pass "first output untouched (konsole $after_k)" || fail "konsole moved: $before -> $after_k"
 ok=1
-while read -r cls out_name geo; do
+while read -r _ _ geo; do
   x=${geo%%,*}
   [[ "$x" -ge "${second_x:-99999}" ]] || ok=0
 done < <(grep -E '^ZMM after org.kde.(kate|dolphin)' <<<"$log" | cut -d' ' -f3-)
