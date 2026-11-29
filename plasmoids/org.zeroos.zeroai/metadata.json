@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "System Information",
+        "Description": "ZeroAI status: whether Zero's core is running on the session bus",
+        "Icon": "zeroos-logo",
+        "Id": "org.zeroos.zeroai",
+        "License": "Apache-2.0",
+        "Name": "ZeroAI Status",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

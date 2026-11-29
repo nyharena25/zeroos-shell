@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Plasma style: Breeze shapes in the ZeroOS colours",
+        "Id": "ZeroOS",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS",
+        "Version": "0.1"
+    },
+    "X-Plasma-API": "5.0"
+}

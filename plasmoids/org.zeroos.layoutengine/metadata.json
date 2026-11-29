@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "Windows and Tasks",
+        "Description": "ZeroOS layout engine controls: presets, patterns and window groups",
+        "Icon": "view-grid",
+        "Id": "org.zeroos.layoutengine",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Layout Engine",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

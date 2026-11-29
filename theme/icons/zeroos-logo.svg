@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- ZeroOS mark: a Z between two rules, drawn in the text colour so it follows the scheme -->
+  <g fill="none" stroke="#E8E6F3" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M12 12 H52"/>
+    <path d="M50 22 L14 44"/>
+    <path d="M12 52 H52"/>
+  </g>
+</svg>

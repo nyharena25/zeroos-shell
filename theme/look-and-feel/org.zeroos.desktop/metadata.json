@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS desktop: colours, Plasma style, wallpaper and the status bar, spine and dock layout",
+        "Id": "org.zeroos.desktop",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS",
+        "Version": "0.1"
+    }
+}

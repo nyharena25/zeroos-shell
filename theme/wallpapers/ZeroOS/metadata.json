@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Id": "ZeroOS",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS"
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "Windows and Tasks",
+        "Description": "ZeroOS Spaces indicator: one dot per Space and the current Space's name",
+        "Icon": "virtual-desktops",
+        "Id": "org.zeroos.spaces",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Spaces",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
