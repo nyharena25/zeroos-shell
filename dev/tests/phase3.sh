@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2154  # run by dev/smoke.sh with bash; $out is exported there
 # Phase 3 checks: Spaces (OS-39) and the layout engine (org.zeroos.layouts), on real windows.
 # Runs inside the smoke session; reads KWin state through scripts whose output lands in kwin.log.
 set -u
