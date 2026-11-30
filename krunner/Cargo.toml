@@ -1,0 +1,22 @@
+# zeroos-krunner-zeroai: the ZeroAI KRunner D-Bus runner (design:
+# ../ZeroOS/docs/os/components/zeroos-krunner-zeroai.md, OS-68, OS-76; crate per V-SH54).
+[package]
+name = "zeroos-krunner-zeroai"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/nyharena25/zeroos-shell"
+description = "KRunner D-Bus runner answering queries addressed to Zero"
+publish = false
+
+[dependencies]
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
+# AGENTS.md section 11.2: no public item without a documentation comment.
+[lints.rust]
+missing_docs = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

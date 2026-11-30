@@ -8,15 +8,15 @@ base := env("BASE", "origin/main")
 # Run every check, in order; stops at the first failure.
 check: metadata qml shellcheck helpers diff-check files secrets
 
-# Rust helpers under helpers/ (OS-64), with the rustup toolchain in ~/.cargo/bin: rustfmt,
-# clippy with warnings as errors, tests, the documentation gate (missing_docs denied, rustdoc
-# warnings fail) and cargo-deny licences.
+# Rust services under helpers/ and krunner/ (OS-64, OS-68), with the rustup toolchain in
+# ~/.cargo/bin: rustfmt, clippy with warnings as errors, tests, the documentation gate
+# (missing_docs denied, rustdoc warnings fail) and cargo-deny licences.
 helpers:
-    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/; do echo "== $d"; (cd "$d" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked && cargo deny check licenses); done
+    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/; do echo "== $d"; (cd "$d" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked && cargo deny check licenses); done
 
 # Release build of every helper, for install.sh (the image builds them the same way).
 build-helpers:
-    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/; do (cd "$d" && cargo build --release --locked); done
+    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/; do (cd "$d" && cargo build --release --locked); done
 
 # Every Plasma package metadata.json is valid JSON.
 metadata:

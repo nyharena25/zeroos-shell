@@ -1,0 +1,7 @@
+# D-Bus activation of zeroos-krunner-zeroai (zeroos-krunner-zeroai.md section 4). install.sh
+# replaces @BINDIR@; outside the image it drops the SystemdService line, so the session bus starts
+# the binary directly.
+[D-BUS Service]
+Name=org.zeroos.ZeroAIRunner
+Exec=@BINDIR@/zeroos-krunner-zeroai
+SystemdService=zeroos-krunner-zeroai.service
