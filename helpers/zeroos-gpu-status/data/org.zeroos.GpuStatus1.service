@@ -1,0 +1,6 @@
+# D-Bus activation of zeroos-gpu-status through its systemd user unit (OS-73).
+# install.sh replaces @BINDIR@.
+[D-BUS Service]
+Name=org.zeroos.GpuStatus1
+Exec=@BINDIR@/zeroos-gpu-status
+SystemdService=zeroos-gpu-status.service

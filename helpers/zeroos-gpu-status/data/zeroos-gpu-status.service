@@ -1,0 +1,22 @@
+# User unit of zeroos-gpu-status (zeroos-status-bar.md section 4, OS-73). Started by D-Bus
+# activation when the status bar first reads org.zeroos.GpuStatus1; stops with the session.
+# install.sh replaces @BINDIR@. The sandbox passed V-SH16 (2026-11-30).
+[Unit]
+Description=ZeroOS dGPU status for the status bar
+Documentation=https://github.com/nyharena25/zeroos-shell/tree/main/helpers/zeroos-gpu-status
+PartOf=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.zeroos.GpuStatus1
+ExecStart=@BINDIR@/zeroos-gpu-status
+Restart=on-failure
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+# ProtectHome=yes would also hide /run/user and with it the session bus socket (correction 86):
+# a tmpfs hides the home folders and only the bus socket is bound back in.
+ProtectHome=tmpfs
+BindPaths=%t/bus
+ProtectSystem=strict
+MemoryMax=32M
