@@ -1,0 +1,14 @@
+# KRunner D-Bus runner declaration (zeroos-krunner-zeroai.md section 2, keys per V-SH50).
+# Installed in share/krunner/dbusplugins/.
+[Desktop Entry]
+Name=ZeroAI
+Comment=Questions addressed to Zero: start the query with "zero "
+Type=Service
+Icon=zeroos-logo
+X-KDE-PluginInfo-Name=org.zeroos.zeroai-runner
+X-KDE-PluginInfo-License=Apache-2.0
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-DBusRunner-Service=org.zeroos.ZeroAIRunner
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true

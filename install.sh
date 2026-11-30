@@ -31,6 +31,31 @@ else
   echo "note: zeroos-gpu-status not built (just build-helpers); the GPU chip will show '—'" >&2
 fi
 
+# ZeroAI KRunner runner (zeroos-krunner-zeroai.md): binary, KRunner plugin file and D-Bus
+# activation file. With SYSTEMD_USER_DIR (the image) the activation goes through the sandboxed
+# user unit; without it the SystemdService line is dropped and the session bus starts the binary.
+runner="$here/krunner/target/release/zeroos-krunner-zeroai"
+if [[ -x "$runner" ]]; then
+  install -Dm755 "$runner" "$bin_dir/zeroos-krunner-zeroai"
+  install -Dm644 "$here/krunner/data/org.zeroos.zeroai-runner.desktop" \
+    "$data/krunner/dbusplugins/org.zeroos.zeroai-runner.desktop"
+  mkdir -p "$data/dbus-1/services"
+  if [[ -n "${SYSTEMD_USER_DIR:-}" ]]; then
+    mkdir -p "$SYSTEMD_USER_DIR"
+    sed "s#@BINDIR@#$bin_dir#" "$here/krunner/data/zeroos-krunner-zeroai.service" \
+      >"$SYSTEMD_USER_DIR/zeroos-krunner-zeroai.service"
+    sed "s#@BINDIR@#$bin_dir#" "$here/krunner/data/org.zeroos.ZeroAIRunner.service" \
+      >"$data/dbus-1/services/org.zeroos.ZeroAIRunner.service"
+    chmod 644 "$SYSTEMD_USER_DIR/zeroos-krunner-zeroai.service"
+  else
+    sed -e "s#@BINDIR@#$bin_dir#" -e '/^SystemdService=/d' "$here/krunner/data/org.zeroos.ZeroAIRunner.service" \
+      >"$data/dbus-1/services/org.zeroos.ZeroAIRunner.service"
+  fi
+  chmod 644 "$data/dbus-1/services/org.zeroos.ZeroAIRunner.service"
+else
+  echo "note: zeroos-krunner-zeroai not built (just build-helpers); KRunner has no ZeroAI runner" >&2
+fi
+
 wallpaper="$here/theme/wallpapers/ZeroOS/contents/images/2560x1440.png"
 [[ -f "$wallpaper" ]] || python3 -I "$here/tools/make-wallpaper.py" "$wallpaper"
 

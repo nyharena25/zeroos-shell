@@ -1,0 +1,21 @@
+# User unit of the ZeroAI KRunner runner (zeroos-krunner-zeroai.md section 4, OS-76). Started by
+# D-Bus activation on KRunner's first call; exits by itself after 5 minutes without a call.
+# install.sh replaces @BINDIR@. Sandbox as zeroos-gpu-status (correction 88, V-SH53).
+[Unit]
+Description=ZeroOS ZeroAI runner for KRunner
+Documentation=https://github.com/nyharena25/zeroos-shell/tree/main/krunner
+PartOf=graphical-session.target
+
+[Service]
+Type=dbus
+BusName=org.zeroos.ZeroAIRunner
+ExecStart=@BINDIR@/zeroos-krunner-zeroai
+Restart=on-failure
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+# ProtectHome=yes would also hide /run/user and the session bus socket (correction 88).
+ProtectHome=tmpfs
+BindPaths=%t/bus
+ProtectSystem=strict
+MemoryMax=32M
