@@ -38,10 +38,8 @@ Alignment of the frozen scaffold (OS-46) with the approved designs, pull request
 
 ### Removed
 
+- The first-run script `session/zeroos-shell-firstrun` and its autostart entry: the five Spaces
+  and the starting window rules are KWin defaults in `/etc/xdg` (`spaces/`, OS-66). Konsole, Kate
+  and VS Code now open on Development, ONLYOFFICE on Creative.
 - `plasmoids/org.zeroos.resources/contents/code/gpu-status.sh` and every use of Plasma's
   `executable` engine.
-
-### Not yet aligned
-
-- Spaces are still created by the scaffold's first-run script (`session/`); the design ships
-  them as KWin defaults instead (OS-66, `zeroos-spaces.md`).

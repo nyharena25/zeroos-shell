@@ -85,7 +85,11 @@ nothing, the application is missing from the system; Plasma shows its own error.
 
 Five Spaces exist from the first login: Home, Development, Research, Creative, Personal. Rename,
 add or remove them in System Settings → Window Management → Virtual Desktops; ZeroOS never changes
-them back.
+them back, and image updates do not touch your choice.
+
+Some applications start on a fitting Space: Konsole, Kate and VS Code on Development, ONLYOFFICE on
+Creative. Only where a window first opens is decided; move it anywhere afterwards. Change or
+remove these rules in System Settings → Window Management → Window Rules.
 
 ## KRunner and ZeroAI
 

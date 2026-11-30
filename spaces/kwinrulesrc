@@ -1,0 +1,39 @@
+# ZeroOS starting window rules (zeroos-spaces.md, OS-75): each sets only the Space a window opens
+# on (desktopsrule=3, "apply initially"), so the owner can move it afterwards. Installed as
+# /etc/xdg/kwinrulesrc; the owner changes them in System Settings → Window Rules (V-SH41).
+# wmclassmatch: 1 exact, 2 substring. Desktop ids are those of kwinrc.
+[General]
+count=4
+rules=zeroos-konsole,zeroos-kate,zeroos-code,zeroos-onlyoffice
+
+[zeroos-konsole]
+Description=ZeroOS: Konsole opens on Development
+wmclass=org.kde.konsole
+wmclassmatch=1
+wmclasscomplete=false
+desktops=5a3f6b10-0000-4000-8000-000000000002
+desktopsrule=3
+
+[zeroos-kate]
+Description=ZeroOS: Kate opens on Development
+wmclass=org.kde.kate
+wmclassmatch=1
+wmclasscomplete=false
+desktops=5a3f6b10-0000-4000-8000-000000000002
+desktopsrule=3
+
+[zeroos-code]
+Description=ZeroOS: VS Code opens on Development
+wmclass=code
+wmclassmatch=1
+wmclasscomplete=false
+desktops=5a3f6b10-0000-4000-8000-000000000002
+desktopsrule=3
+
+[zeroos-onlyoffice]
+Description=ZeroOS: ONLYOFFICE opens on Creative
+wmclass=onlyoffice
+wmclassmatch=2
+wmclasscomplete=false
+desktops=5a3f6b10-0000-4000-8000-000000000004
+desktopsrule=3

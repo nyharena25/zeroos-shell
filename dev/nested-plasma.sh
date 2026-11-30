@@ -17,7 +17,8 @@ export XDG_CONFIG_HOME="$nested/config"
 export XDG_DATA_HOME="$nested/data"
 mkdir -p "${XDG_CONFIG_HOME}" "${XDG_DATA_HOME}"
 # startplasma adds the look-and-feel's kdedefaults layer to the config path; do the same.
-export XDG_CONFIG_DIRS="$XDG_CONFIG_HOME/kdedefaults:${XDG_CONFIG_DIRS:-/etc/xdg}"
+# Install with XDG_DEFAULTS_DIR="$nested/xdg-defaults" to get the Spaces defaults (spaces/).
+export XDG_CONFIG_DIRS="$XDG_CONFIG_HOME/kdedefaults:$nested/xdg-defaults:${XDG_CONFIG_DIRS:-/etc/xdg}"
 export QT_QPA_PLATFORMTHEME=kde   # as startplasma does, so applications follow the colour scheme
 
 exec dbus-run-session kwin_wayland --width "${width}" --height "${height}" \
