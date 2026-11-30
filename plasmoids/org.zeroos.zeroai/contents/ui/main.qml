@@ -34,7 +34,10 @@ PlasmoidItem {
             path: "/App",
             iface: "org.kde.krunner.App",
             member: "display"
-        }, function() {}, function(error) { console.warn("KRunner: " + error.message); });
+        }, function() {}, function(reply) {
+            // The module passes the failed reply; its message is in reply.error.
+            console.warn("KRunner: " + (reply.error ? reply.error.message : reply));
+        });
     }
 
     compactRepresentation: MouseArea {
