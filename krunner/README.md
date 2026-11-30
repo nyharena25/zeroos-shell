@@ -38,7 +38,7 @@ D-Bus starts it on KRunner's first call (`data/org.zeroos.ZeroAIRunner.service`)
 the bus socket bound in, 32 MB; V-SH53). `install.sh` installs the unit only when
 `SYSTEMD_USER_DIR` is set; otherwise it drops the activation file's `SystemdService` line so the
 session bus starts the binary directly, as in the nested test session. The binary takes no options
-and exits 1 on a bus error.
+and exits 1 on a bus error, including its session bus going away (checked every 30 s).
 
 ## Development
 

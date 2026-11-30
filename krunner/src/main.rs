@@ -93,9 +93,23 @@ impl Runner {
     fn set_activation_token(&self, _token: &str) {}
 }
 
+/// Asks the bus daemon to answer `org.freedesktop.DBus.Peer.Ping`. Between KRunner's calls the
+/// runner makes none and would never notice that its session bus is gone; the error makes it
+/// exit 1, as a bus error should (zeroos-krunner-zeroai.md section 4).
+fn ping_bus(conn: &zbus::blocking::Connection) -> zbus::Result<()> {
+    conn.call_method(
+        Some("org.freedesktop.DBus"),
+        "/org/freedesktop/DBus",
+        Some("org.freedesktop.DBus.Peer"),
+        "Ping",
+        &(),
+    )?;
+    Ok(())
+}
+
 fn run() -> zbus::Result<()> {
     let last_call = Arc::new(Mutex::new(Instant::now()));
-    let _conn = connection::Builder::session()?
+    let conn = connection::Builder::session()?
         .serve_at(
             OBJECT_PATH,
             Runner {
@@ -106,6 +120,7 @@ fn run() -> zbus::Result<()> {
         .build()?;
     loop {
         thread::sleep(IDLE_CHECK);
+        ping_bus(&conn)?;
         let last = *last_call.lock().unwrap_or_else(|e| e.into_inner());
         if idle_expired(last, Instant::now(), IDLE_EXIT) {
             return Ok(());

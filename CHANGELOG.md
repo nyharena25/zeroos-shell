@@ -6,6 +6,11 @@ moves (docs/dev/README.md, "Release").
 
 ## Unreleased
 
+### Fixed
+
+- `zeroos-gpu-status` and `zeroos-krunner-zeroai` exit when their session bus goes away (within 3 s
+  and 30 s), instead of running on after the session ends.
+
 Alignment of the frozen scaffold (OS-46) with the approved designs, pull requests #2 to #7.
 
 ### Added

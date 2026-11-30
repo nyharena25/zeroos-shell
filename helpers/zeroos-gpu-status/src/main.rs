@@ -94,6 +94,20 @@ fn changed_properties(old: &Reading, new: &Reading) -> HashMap<&'static str, Val
     changed
 }
 
+/// Asks the bus daemon to answer `org.freedesktop.DBus.Peer.Ping`. An idle service otherwise makes
+/// no call and would never notice that its session bus is gone; the error makes it exit 1, as a
+/// bus error should (zeroos-status-bar.md section 4).
+fn ping_bus(conn: &zbus::blocking::Connection) -> zbus::Result<()> {
+    conn.call_method(
+        Some("org.freedesktop.DBus"),
+        "/org/freedesktop/DBus",
+        Some("org.freedesktop.DBus.Peer"),
+        "Ping",
+        &(),
+    )?;
+    Ok(())
+}
+
 fn run() -> zbus::Result<()> {
     let devices = Path::new(DEVICES);
     let start = Instant::now();
@@ -105,6 +119,7 @@ fn run() -> zbus::Result<()> {
         .build()?;
     loop {
         thread::sleep(TICK);
+        ping_bus(&conn)?;
         let now = sampler.tick(devices, &NvmlSource, start.elapsed());
         if now == last {
             continue;
