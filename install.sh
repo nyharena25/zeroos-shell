@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install the ZeroOS shell into a data prefix.
 #   ./install.sh            -> ~/.local/share  (development, OS-41)
-#   BIN_DIR=/usr/bin AUTOSTART_DIR=/etc/xdg/autostart ./install.sh /usr/share
+#   BIN_DIR=/usr/bin AUTOSTART_DIR=/etc/xdg/autostart SYSTEMD_USER_DIR=/usr/lib/systemd/user \
+#     ./install.sh /usr/share
 #                           -> the image (zeroos-image runs this at build time, OS-38)
 set -euo pipefail
 
@@ -12,6 +13,23 @@ autostart_dir=${AUTOSTART_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/autostart}
 
 install -Dm755 "$here/session/zeroos-shell-firstrun" "$bin_dir/zeroos-shell-firstrun"
 install -Dm644 "$here/session/org.zeroos.shell-firstrun.desktop" "$autostart_dir/org.zeroos.shell-firstrun.desktop"
+
+# GPU helper (zeroos-status-bar.md): the binary once `just build-helpers` has built it. Its user
+# unit and D-Bus activation file go in only with SYSTEMD_USER_DIR (the image sets it to
+# /usr/lib/systemd/user): the unit hides home folders, so it cannot start a binary from one.
+helper="$here/helpers/zeroos-gpu-status/target/release/zeroos-gpu-status"
+if [[ -x "$helper" ]]; then
+  install -Dm755 "$helper" "$bin_dir/zeroos-gpu-status"
+  if [[ -n "${SYSTEMD_USER_DIR:-}" ]]; then
+    for f in zeroos-gpu-status.service:"$SYSTEMD_USER_DIR" org.zeroos.GpuStatus1.service:"$data/dbus-1/services"; do
+      mkdir -p "${f#*:}"
+      sed "s#@BINDIR@#$bin_dir#" "$here/helpers/zeroos-gpu-status/data/${f%%:*}" >"${f#*:}/${f%%:*}"
+      chmod 644 "${f#*:}/${f%%:*}"
+    done
+  fi
+else
+  echo "note: zeroos-gpu-status not built (just build-helpers); the GPU chip will show '—'" >&2
+fi
 
 wallpaper="$here/theme/wallpapers/ZeroOS/contents/images/2560x1440.png"
 [[ -f "$wallpaper" ]] || python3 -I "$here/tools/make-wallpaper.py" "$wallpaper"

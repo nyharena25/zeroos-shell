@@ -2,4 +2,4 @@
 /.cache/
 *.qmlc
 *.jsc
-/target/
+target/

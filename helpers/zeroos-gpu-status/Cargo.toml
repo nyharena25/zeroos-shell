@@ -1,0 +1,23 @@
+# zeroos-gpu-status: the dGPU state for the status bar, without waking the device (design:
+# ../ZeroOS/docs/os/components/zeroos-status-bar.md, OS-40, OS-64, OS-73; crates per V-SH15).
+[package]
+name = "zeroos-gpu-status"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/nyharena25/zeroos-shell"
+description = "Publishes the NVIDIA dGPU state on the session bus as org.zeroos.GpuStatus1"
+publish = false
+
+[dependencies]
+nvml-wrapper = { version = "0.13", default-features = false }
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
+# AGENTS.md section 11.2: no public item without a documentation comment.
+[lints.rust]
+missing_docs = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
