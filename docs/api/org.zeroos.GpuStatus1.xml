@@ -1,0 +1,22 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- zeroos-gpu-status at /org/zeroos/GpuStatus (docs/api/README.md). Generated from the running service by busctl introspect (XML output). -->
+<node>
+  <interface name="org.zeroos.GpuStatus1">
+    <!--
+     `none`, `asleep`, `unavailable` or `active`.
+     -->
+    <property name="State" type="s" access="read"/>
+    <!--
+     GPU utilisation, 0 to 100; 0 unless `State` is `active`.
+     -->
+    <property name="UtilizationPercent" type="u" access="read"/>
+    <!--
+     Total VRAM in MiB; 0 unless `State` is `active`.
+     -->
+    <property name="VramTotalMiB" type="u" access="read"/>
+    <!--
+     Used VRAM in MiB; 0 unless `State` is `active`.
+     -->
+    <property name="VramUsedMiB" type="u" access="read"/>
+  </interface>
+</node>
