@@ -130,10 +130,12 @@ workspace.windowRemoved.connect(w => {
 
 workspace.windowList().forEach(watch);
 
+// Sets the preset only; it never moves windows by itself. The layoutengine plasmoid saves one
+// preset per Space and re-sends it on every Space change (OS-126, V-SH55), and invokes
+// "ZeroOS Grid" itself when the owner chooses Organized, so re-sending never re-arranges a Space.
 function setPreset(name) {
     preset = name;
     log("preset " + name);
-    if (name === "organized") { grid(); }
 }
 
 registerShortcut("ZeroOS Split", "ZeroOS: split the two front windows", "Meta+Alt+S", split);
