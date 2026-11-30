@@ -1,38 +1,99 @@
-// ZeroOS layout engine controls (docs/os/05, OS-38). Drives the org.zeroos.layouts KWin script
-// through the shortcuts it registers; the windows stay under the owner's control.
+// ZeroOS layout engine controls (docs/os/components/zeroos-status-bar.md and zeroos-layouts.md,
+// OS-38, OS-126). Drives the org.zeroos.layouts KWin script through the shortcuts it registers,
+// over D-Bus from QML (no command runs, OS-64). KWin scripts cannot write configuration, so this
+// plasmoid saves one preset per Space in ~/.config/zeroos-layoutsrc, a file shared by its
+// instances on every display (OS-42), and re-sends the current Space's preset to the script on
+// every Space change and whenever KWin (re)appears (V-SH55).
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.plasma5support as P5Support
+import org.kde.taskmanager as TaskManager
+import org.kde.plasma.workspace.dbus as DBus
 
 PlasmoidItem {
     id: root
 
-    // The KWin script starts in Traditional; this mirrors the last preset chosen here.
+    /** The three presets, in display order (zeroos-layouts.md section 1). */
+    readonly property var presets: ["traditional", "organized", "connected"]
+    /** The current Space's saved preset, as last read from the shared file. */
     property string preset: "traditional"
 
     toolTipMainText: i18n("Layout engine")
     toolTipSubText: i18n("Preset: %1", presetLabel(preset))
 
+    /** Translated name of a preset, for display only. */
     function presetLabel(p) {
         return p === "organized" ? i18n("Organized") : p === "connected" ? i18n("Connected") : i18n("Traditional");
     }
 
-    P5Support.DataSource {
-        id: runner
-        engine: "executable"
-        onNewData: (source) => disconnectSource(source)
+    /** The script's shortcut for a preset; fixed English names, never translated. */
+    function presetShortcut(p) {
+        return p === "organized" ? "ZeroOS Preset Organized"
+             : p === "connected" ? "ZeroOS Preset Connected" : "ZeroOS Preset Traditional";
     }
+
+    /** Invokes one of the layout script's shortcuts by name; failures go to the journal. */
     function kwinShortcut(name) {
-        runner.connectSource("dbus-send --session --type=method_call --dest=org.kde.kglobalaccel "
-            + "/component/kwin org.kde.kglobalaccel.Component.invokeShortcut string:'" + name + "'");
+        DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/kwin",
+                                    iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+                                    arguments: [name] }, function() {}, function(reply) {
+            console.warn("layoutengine: " + name + " failed: " + (reply.error ? reply.error.message : reply));
+        });
     }
+
+    /** Presets saved per Space id in ~/.config/zeroos-layoutsrc, group [Presets]. */
+    Settings {
+        id: saved
+        location: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/zeroos-layoutsrc"
+        category: "Presets"
+    }
+
+    TaskManager.VirtualDesktopInfo {
+        id: spaces
+        onCurrentDesktopChanged: root.reload()
+    }
+
+    /** The id of the current Space, the key of its saved preset. Read at call time: inside
+     *  onCurrentDesktopChanged a property binding on it would still hold the previous Space. */
+    function spaceId() {
+        return String(spaces.currentDesktop);
+    }
+
+    /** Reads the current Space's saved preset and sends it to the script. Sending the same preset
+     *  again changes nothing, so every instance may do it. */
+    function reload() {
+        saved.sync();   // pick up writes from the instances on other displays
+        const p = String(saved.value(root.spaceId(), "traditional"));
+        root.preset = root.presets.includes(p) ? p : "traditional";
+        kwinShortcut(presetShortcut(root.preset));
+    }
+
+    /** Saves the owner's choice for the current Space and applies it; Organized also arranges the
+     *  Space at once, as choosing it always did. */
     function choosePreset(p) {
+        saved.setValue(root.spaceId(), p);
+        saved.sync();
         root.preset = p;
-        kwinShortcut("ZeroOS Preset " + presetLabel(p));
+        kwinShortcut(presetShortcut(p));
+        if (p === "organized") {
+            kwinShortcut("ZeroOS Grid");
+        }
     }
+
+    // After a KWin restart the script starts in Traditional again: re-send the saved preset.
+    DBus.DBusServiceWatcher {
+        busType: DBus.BusType.Session
+        watchedService: "org.kde.KWin"
+        onRegisteredChanged: if (registered) root.reload()
+    }
+
+    Component.onCompleted: reload()
+    // Another display's instance may have changed the file: read it again when the popup opens.
+    onExpandedChanged: if (expanded) reload()
 
     compactRepresentation: PC3.ToolButton {
         icon.name: "view-grid"
@@ -48,7 +109,7 @@ PlasmoidItem {
         PC3.Label { text: i18n("Layout presets"); opacity: 0.7 }
         RowLayout {
             Repeater {
-                model: ["traditional", "organized", "connected"]
+                model: root.presets
                 delegate: PC3.Button {
                     required property string modelData
                     text: root.presetLabel(modelData)
