@@ -39,20 +39,32 @@ desktop_names() {
     string:org.kde.KWin.VirtualDesktopManager string:desktops | sed -n 's/.*string "\(.*\)"/\1/p' | awk 'NR % 2 == 0' | paste -sd,
 }
 
-# 1. Spaces, created once
-zeroos-shell-firstrun
+# 1. Spaces from the KWin defaults in spaces/ (V-SH40): five named desktops, nothing written to
+#    the user's kwinrc until the owner changes a desktop (OS-66).
 names=$(desktop_names)
 [[ "$names" == "Home,Development,Research,Creative,Personal" ]] && pass "spaces: $names" || fail "spaces: '$names'"
-zeroos-shell-firstrun
-[[ "$(desktop_names)" == "$names" ]] && pass "first run does not repeat" || fail "first run repeated: $(desktop_names)"
+if grep -q '^\[Desktops\]' "$XDG_CONFIG_HOME/kwinrc" 2>/dev/null; then
+  fail "defaults copied into the user's kwinrc"
+else
+  pass "defaults stay system-wide (user kwinrc has no [Desktops])"
+fi
+
+# The rules open Konsole and Kate on Development (V-SH41): work there, so all windows share a Space.
+shortcut "Switch to Desktop 2"
 
 # 2. Real windows
 konsole >/dev/null 2>&1 &
 kate -n >/dev/null 2>&1 &
 dolphin --new-window >/dev/null 2>&1 &
 sleep 8
-count=$(dump start | wc -l)
+start=$(dump start)
+count=$(wc -l <<<"$start")
 [[ "$count" -ge 3 ]] && pass "three windows open ($count)" || fail "windows open: $count"
+if grep -q 'konsole|.*|Development$' <<<"$start" && grep -q 'kate|.*|Development$' <<<"$start"; then
+  pass "rules: Konsole and Kate opened on Development"
+else
+  fail "rules: $(cut -d'|' -f3,9 <<<"$start" | paste -sd' ')"
+fi
 
 # 3. Split: the two front windows side by side, same height, no overlap
 activate kate; activate konsole
@@ -90,11 +102,11 @@ org=$(dump organized)
 shot phase3-organized
 shortcut "ZeroOS Preset Traditional"
 
-# 7. Switch to Space 2
-shortcut "Switch to Desktop 2"; sleep 1
+# 7. Switch to Space 3
+shortcut "Switch to Desktop 3"; sleep 1
 current=$(dbus-send --session --print-reply --dest=org.kde.KWin /VirtualDesktopManager org.freedesktop.DBus.Properties.Get \
   string:org.kde.KWin.VirtualDesktopManager string:current | sed -n 's/.*string "\(.*\)"/\1/p')
 second=$(dbus-send --session --print-reply --dest=org.kde.KWin /VirtualDesktopManager org.freedesktop.DBus.Properties.Get \
-  string:org.kde.KWin.VirtualDesktopManager string:desktops | sed -n 's/.*string "\(.*\)"/\1/p' | sed -n 3p)
-[[ -n "$current" && "$current" == "$second" ]] && pass "switched to Space 2" || fail "switch: current=$current second=$second"
-shot phase3-space2
+  string:org.kde.KWin.VirtualDesktopManager string:desktops | sed -n 's/.*string "\(.*\)"/\1/p' | sed -n 5p)
+[[ -n "$current" && "$current" == "$second" ]] && pass "switched to Space 3" || fail "switch: current=$current third=$second"
+shot phase3-space3

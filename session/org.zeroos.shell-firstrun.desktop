@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ZeroOS shell first run
-Comment=Creates the five ZeroOS Spaces on the first login
-Exec=zeroos-shell-firstrun
-OnlyShowIn=KDE;
-X-KDE-autostart-phase=2
-NoDisplay=true

@@ -29,7 +29,7 @@ qml:
 
 # ShellCheck on every shell script.
 shellcheck:
-    shellcheck -x -P SCRIPTDIR --severity=warning install.sh dev/*.sh dev/tests/*.sh session/zeroos-shell-firstrun ci/*.sh
+    shellcheck -x -P SCRIPTDIR --severity=warning install.sh dev/*.sh dev/tests/*.sh ci/*.sh
 
 # Trailing spaces and conflict markers since the base commit (OS-99).
 diff-check:

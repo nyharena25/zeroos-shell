@@ -22,7 +22,7 @@ commit pinned in its `shell.ref` (OS-185) and so far copies only the theme.
 | Spaces indicator and layout control | `plasmoids/org.zeroos.spaces/`, `plasmoids/org.zeroos.layoutengine/` | `zeroos-status-bar.md`, `zeroos-layouts.md` | Aligned (PR #5) |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | `zeroos-layouts.md` | Aligned for presets (PR #5) |
 | ZeroAI KRunner runner | `krunner/` | `zeroos-krunner-zeroai.md` | Aligned (PR #6) |
-| Spaces | `session/` (target `spaces/`) | `zeroos-spaces.md` | **Not aligned**: the scaffold's first-run script still creates them; the design ships KWin defaults instead (OS-66) |
+| Spaces | `spaces/` | `zeroos-spaces.md` | Aligned (PR #8): KWin defaults in `/etc/xdg`, no code at login |
 | System Settings pages, System Monitor page | — | Not written | After version 1 (OS-69) |
 
 Manual checks still open: clicking the bar and the spine with a pointer (V-SH12, V-SH21), the
@@ -45,7 +45,7 @@ presets after a real KWin restart and login (V-SH55).
 | `kwin/scripts/org.zeroos.layouts/` | The layout engine (patterns, presets, groups) |
 | `helpers/zeroos-gpu-status/` | Rust user service for the GPU chip |
 | `krunner/` | Rust D-Bus runner for KRunner |
-| `session/` | Scaffold first-run script that creates the Spaces (to be replaced) |
+| `spaces/` | KWin defaults: the five Spaces and the starting window rules |
 | `install.sh` | Installs everything into a data prefix (development or image) |
 | `dev/` | Development box, nested and headless Plasma sessions, session tests |
 | `ci/`, `.github/` | File guard, CI workflow, CODEOWNERS |

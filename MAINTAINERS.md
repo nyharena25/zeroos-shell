@@ -15,7 +15,7 @@ The owner maintains every component; an agent is named only as the last writer (
 | Status bar: layout control | `plasmoids/org.zeroos.layoutengine/` | The owner | Claude Code | `zeroos-status-bar.md`, `zeroos-layouts.md` | OS-64, OS-73, OS-126 |
 | Navigation spine | `plasmoids/org.zeroos.spine/` | The owner | Claude Code | `zeroos-spine.md` (version 2) | OS-38, OS-42, OS-64, OS-74, OS-188 |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | The owner | Claude Code | `zeroos-layouts.md` (version 1) | OS-38, OS-70, OS-126 |
-| Spaces | `session/` (scaffold; target `spaces/`) | The owner | Claude Code | `zeroos-spaces.md` (version 1) | OS-39, OS-66, OS-75 |
+| Spaces | `spaces/` | The owner | Claude Code | `zeroos-spaces.md` (version 1) | OS-39, OS-66, OS-75 |
 | ZeroAI KRunner runner | `krunner/` | The owner | Claude Code | `zeroos-krunner-zeroai.md` (version 1) | OS-68, OS-76, AG-35, AG-132 |
 | Installer, checks, CI, test session | `install.sh`, `justfile`, `ci/`, `.github/workflows/`, `dev/` | The owner | Claude Code | `ZeroOS/docs/development-environment.md` | OS-41, OS-98, OS-99, OS-102, OS-108 |
 | Documentation | `README.md`, `docs/`, `CHANGELOG.md`, this file | The owner | Claude Code | AGENTS.md section 11 | — |

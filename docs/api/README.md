@@ -66,7 +66,8 @@ Names are fixed English; callers never translate them.
 | Path | Format | Keys | Default | Invalid value |
 |---|---|---|---|---|
 | `~/.config/zeroos-layoutsrc` | INI (Qt `Settings`), group `[Presets]` | One key per Space id (KWin desktop UUID), value `traditional`, `organized` or `connected` | Missing key: `traditional` | Read as `traditional` |
-| `~/.config/zeroos-shellrc` | KConfig, group `[FirstRun]` | `spaces` (bool) | `false` | Scaffold only (`session/README.md`) |
+| `/etc/xdg/kwinrc` | KConfig, group `[Desktops]` | `Number=5`, `Rows=1`, `Id_N` (fixed UUIDs), `Name_N` | Five Spaces | KWin falls back to its own defaults; the owner's `~/.config/kwinrc` wins (`spaces/README.md`) |
+| `/etc/xdg/kwinrulesrc` | KWin window rules | `[General] count`, `rules`; per rule `wmclass`, `wmclassmatch`, `desktops` (desktop id), `desktopsrule=3` | Four starting rules | A rule that matches no window does nothing |
 | `share/krunner/dbusplugins/org.zeroos.zeroai-runner.desktop` | KRunner plugin | `X-Plasma-API=DBus`, `X-Plasma-DBusRunner-Service=org.zeroos.ZeroAIRunner`, `X-Plasma-DBusRunner-Path=/runner`, `X-Plasma-Request-Actions-Once=true`, `X-KDE-PluginInfo-EnabledByDefault=true` | — | KRunner skips the runner |
 
 ## Files read

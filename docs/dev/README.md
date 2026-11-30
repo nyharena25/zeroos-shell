@@ -28,7 +28,7 @@ from the same install script.
 |---|---|
 | `just build-helpers` | Release builds of `helpers/zeroos-gpu-status` and `krunner/` |
 | `./install.sh` | Installs into `~/.local/share` and `~/.local/bin` (development) |
-| `BIN_DIR=/usr/bin AUTOSTART_DIR=/etc/xdg/autostart SYSTEMD_USER_DIR=/usr/lib/systemd/user ./install.sh /usr/share` | Installs as the image does, with the user units and D-Bus activation files |
+| `BIN_DIR=/usr/bin SYSTEMD_USER_DIR=/usr/lib/systemd/user XDG_DEFAULTS_DIR=/etc/xdg ./install.sh /usr/share` | Installs as the image does, with the user units, the D-Bus activation files and the Spaces defaults |
 
 `install.sh` copies every plasmoid, the KWin script and the theme, installs the Rust binaries
 when built, and writes the D-Bus activation files. Without `SYSTEMD_USER_DIR` it skips the
@@ -43,7 +43,7 @@ runner's `SystemdService` line so a plain session bus can start it.
 | `TESTS="name …" dev/smoke.sh` | Same, then runs `dev/tests/<name>.sh` inside; logs in `build/smoke/<name>.log` |
 | `OUTPUTS=2 dev/smoke.sh` | Two virtual displays |
 | `ACTIONS=1 dev/smoke.sh` | Exercises KWin shortcuts and the pill with screenshots |
-| `dev/nested-plasma.sh` | An interactive nested Plasma window on the host |
+| `dev/nested-plasma.sh` | An interactive nested Plasma window on the host: installs the working tree, applies the ZeroOS look and panels on the first run (`RESET=1` again), own Desktop folder |
 
 The sessions use their own config, data and cache folders under `~/.cache/zeroos-nested/`, never
 the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds to wait, default 10),
@@ -69,7 +69,7 @@ the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds 
 | `spine` | `TESTS=spine dev/smoke.sh` | V-SH17, V-SH22, Activity and Library routes |
 | `bar-controls` | `TESTS=bar-controls dev/smoke.sh` | Spaces and layout plasmoids load; V-SH17; Space switch; V-SH55 read side |
 | `krunner-zeroai` | `TESTS=krunner-zeroai dev/smoke.sh` | KRunner loads the plugin; V-SH51; V-SH52 |
-| `phase3` | `TESTS=phase3 dev/smoke.sh` | Spaces names, Split, Grid, groups, Organized, Space switch |
+| `phase3` | `TESTS=phase3 dev/smoke.sh` | Spaces from the defaults (V-SH40), starting rules (V-SH41), Split, Grid, groups, Organized, Space switch |
 | `multimonitor` | `OUTPUTS=2 TESTS=multimonitor dev/smoke.sh` | Patterns stay on the active display |
 | `kwin-probe` | `TESTS=kwin-probe dev/smoke.sh` | Prints KWin scripting facts used by the design |
 
@@ -84,10 +84,10 @@ JSDoc-style comment, checked in review (AGENTS.md 11.2).
 
 | Tool | Purpose | Arguments, exit codes |
 |---|---|---|
-| `install.sh` | Install into a data prefix | `[DATA_DIR]`; env `BIN_DIR`, `AUTOSTART_DIR`, `SYSTEMD_USER_DIR`; exits non-zero on the first failure |
+| `install.sh` | Install into a data prefix | `[DATA_DIR]`; env `BIN_DIR`, `SYSTEMD_USER_DIR`, `XDG_DEFAULTS_DIR`; exits non-zero on the first failure |
 | `dev/create-box.sh` | Create the `zeroos-dev` box | None; 0 when the box exists or was created |
 | `dev/smoke.sh` | Headless session and tests | `[OUT_DIR]` (default `build/smoke`); env above; re-enters the box when run on the host |
-| `dev/nested-plasma.sh` | Interactive nested session | env `WIDTH`, `HEIGHT` |
+| `dev/nested-plasma.sh` | Interactive nested session with the ZeroOS shell | env `WIDTH`, `HEIGHT`, `RESET=1` (re-apply the look and panels), `SETTLE`, `ZEROOS_NESTED_HOME` |
 | `ci/check-files.sh` | Refuse forbidden files since a base commit (OS-98) | `BASE`; 0 pass, 1 forbidden file, 2 usage or git error; `.forbidden-allow` lists exceptions |
 | `tools/make-colors.py` | First generation of the colour files | `REPO_ROOT` |
 | `tools/make-wallpaper.py` | Generate the wallpaper PNG | `OUT.png [WIDTH HEIGHT]` |

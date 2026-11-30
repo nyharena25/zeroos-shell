@@ -1,0 +1,16 @@
+# ZeroOS Spaces (zeroos-spaces.md, OS-39, OS-66): five named virtual desktops as KWin defaults.
+# Installed as /etc/xdg/kwinrc; the owner's ~/.config/kwinrc wins over every key here. The ids
+# are fixed so the window rules in kwinrulesrc can name a Space; never change them (V-SH40).
+[Desktops]
+Number=5
+Rows=1
+Id_1=5a3f6b10-0000-4000-8000-000000000001
+Name_1=Home
+Id_2=5a3f6b10-0000-4000-8000-000000000002
+Name_2=Development
+Id_3=5a3f6b10-0000-4000-8000-000000000003
+Name_3=Research
+Id_4=5a3f6b10-0000-4000-8000-000000000004
+Name_4=Creative
+Id_5=5a3f6b10-0000-4000-8000-000000000005
+Name_5=Personal

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the ZeroOS shell into a data prefix.
 #   ./install.sh            -> ~/.local/share  (development, OS-41)
-#   BIN_DIR=/usr/bin AUTOSTART_DIR=/etc/xdg/autostart SYSTEMD_USER_DIR=/usr/lib/systemd/user \
+#   BIN_DIR=/usr/bin SYSTEMD_USER_DIR=/usr/lib/systemd/user XDG_DEFAULTS_DIR=/etc/xdg \
 #     ./install.sh /usr/share
 #                           -> the image (zeroos-image runs this at build time, OS-38)
 set -euo pipefail
@@ -9,10 +9,14 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 data=${1:-${XDG_DATA_HOME:-$HOME/.local/share}}
 bin_dir=${BIN_DIR:-$HOME/.local/bin}
-autostart_dir=${AUTOSTART_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/autostart}
 
-install -Dm755 "$here/session/zeroos-shell-firstrun" "$bin_dir/zeroos-shell-firstrun"
-install -Dm644 "$here/session/org.zeroos.shell-firstrun.desktop" "$autostart_dir/org.zeroos.shell-firstrun.desktop"
+# Spaces (zeroos-spaces.md, OS-39, OS-66): KWin defaults, no code at login. Installed only with
+# XDG_DEFAULTS_DIR (the image sets /etc/xdg; dev/smoke.sh a folder on its XDG_CONFIG_DIRS): a
+# development install into the home folder cannot provide system defaults.
+if [[ -n "${XDG_DEFAULTS_DIR:-}" ]]; then
+  install -Dm644 "$here/spaces/kwinrc" "$XDG_DEFAULTS_DIR/kwinrc"
+  install -Dm644 "$here/spaces/kwinrulesrc" "$XDG_DEFAULTS_DIR/kwinrulesrc"
+fi
 
 # GPU helper (zeroos-status-bar.md): the binary once `just build-helpers` has built it. Its user
 # unit and D-Bus activation file go in only with SYSTEMD_USER_DIR (the image sets it to
