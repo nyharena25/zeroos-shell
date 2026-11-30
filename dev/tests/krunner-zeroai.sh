@@ -52,5 +52,5 @@ else
   fail "runner process not found after the Match calls"
 fi
 
-# Neither process notices the nested bus going away: stop them so they do not outlive the session.
+# KRunner does not notice the nested bus going away and the runner only within 30 s: stop both.
 pkill -x zeroos-krunner-; pkill -x krunner

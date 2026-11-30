@@ -43,8 +43,8 @@ change. Any session client may read them.
 </interface>
 ```
 
-The binary takes no options. It exits 1 on a bus error (for example when the name is already
-owned); systemd stops it with SIGTERM.
+The binary takes no options. It exits 1 on a bus error: when its session bus goes away (it pings
+the bus daemon on every 3 s tick) or when the name is already owned. systemd stops it with SIGTERM.
 
 ## Running it
 

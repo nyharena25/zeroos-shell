@@ -49,8 +49,8 @@ fi
 # Inside KWin: Plasma, then on the first run the panel layout, which needs a running plasmashell.
 session() {
   # A development install has no activation file for the GPU helper (its unit is image-only),
-  # so start it here when it has been built. It does not notice its bus going away, so the
-  # script stops it after the session ends, from its PID file.
+  # so start it here when it has been built. It exits by itself within 3 s of its bus going
+  # away; the script also stops it from its PID file at once when the session ends.
   if command -v zeroos-gpu-status >/dev/null; then
     zeroos-gpu-status &
     echo $! >"$helper_pid"

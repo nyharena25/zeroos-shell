@@ -19,7 +19,7 @@ Object `/org/zeroos/GpuStatus`, interface `org.zeroos.GpuStatus1`, introspection
 
 Timing: sysfs every 3 s; NVML at most once per 15 s while awake (OS-187), so values can be up to
 15 s old. Errors: the service has no methods; a missing service means "helper not running".
-Started by D-Bus activation; no options; exits 1 on a bus error.
+Started by D-Bus activation; no options; exits 1 on a bus error, including its session bus going away (it pings the bus daemon every 3 s).
 
 ### `org.zeroos.ZeroAIRunner` (runner `zeroos-krunner-zeroai`)
 
