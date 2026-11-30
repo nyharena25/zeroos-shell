@@ -1,8 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- ZeroOS mark: a Z between two rules, drawn in the text colour so it follows the scheme -->
-  <g fill="none" stroke="#E8E6F3" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter">
-    <path d="M12 12 H52"/>
-    <path d="M50 22 L14 44"/>
-    <path d="M12 52 H52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" width="220" height="200">
+  <defs>
+
+    <linearGradient id="zosTop" x1="0%" y1="50%" x2="100%" y2="20%">
+      <stop offset="0%" stop-color="#e9d5ff" />
+      <stop offset="60%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#9333ea" />
+    </linearGradient>
+
+
+    <linearGradient id="zosBottom" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#2e1065" />
+      <stop offset="45%" stop-color="#5b21b6" />
+      <stop offset="100%" stop-color="#8b5cf6" />
+    </linearGradient>
+
+
+    <linearGradient id="zosDiag" x1="10%" y1="88%" x2="88%" y2="12%">
+      <stop offset="0%" stop-color="#d8b4fe" />
+      <stop offset="42%" stop-color="#9333ea" />
+      <stop offset="82%" stop-color="#581c87" />
+      <stop offset="100%" stop-color="#3b0764" />
+    </linearGradient>
+  </defs>
+
+  <g id="zeroos-z-mark">
+
+    <path d="M 32,68 L 62,24 C 71,12 83,8 100,8 L 166,8 L 122,68 Z" fill="url(#zosTop)" />
+
+
+    <path d="M 96,132 L 188,132 L 158,176 C 149,188 137,192 120,192 L 54,192 L 96,132 Z" fill="url(#zosBottom)" />
+
+
+    <path d="M 38,142 L 146,16 C 156,6 172,6 182,18 C 192,30 190,46 178,58 L 72,184 C 62,194 46,194 36,182 C 26,170 28,154 38,142 Z" fill="url(#zosDiag)" />
   </g>
 </svg>

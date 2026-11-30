@@ -61,6 +61,7 @@ wallpaper="$here/theme/wallpapers/ZeroOS/contents/images/2560x1440.png"
 
 install -Dm644 "$here/theme/color-schemes/ZeroOS.colors" "$data/color-schemes/ZeroOS.colors"
 install -Dm644 "$here/theme/icons/zeroos-logo.svg" "$data/icons/hicolor/scalable/apps/zeroos-logo.svg"
+install -Dm644 "$here/theme/icons/zeroai-logo.svg" "$data/icons/hicolor/scalable/apps/zeroai-logo.svg"
 
 # Replace one ZeroOS package folder; refuses any destination that is not a ZeroOS package.
 copy_tree() {

@@ -51,7 +51,7 @@ pub fn matches_for(query: &str) -> Vec<MatchSpec> {
         id: UNAVAILABLE_ID,
         text: "ZeroAI unavailable",
         subtext: "Zero's core arrives in phase P2",
-        icon: "zeroos-logo",
+        icon: "zeroai-logo",
         category: CATEGORY_MODERATE,
         relevance: 1.0,
     }]

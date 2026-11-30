@@ -4,7 +4,7 @@
         "Authors": [{ "Name": "ZeroOS" }],
         "Category": "System Information",
         "Description": "ZeroAI status: whether Zero's core is running on the session bus",
-        "Icon": "zeroos-logo",
+        "Icon": "zeroai-logo",
         "Id": "org.zeroos.zeroai",
         "License": "Apache-2.0",
         "Name": "ZeroAI Status",
