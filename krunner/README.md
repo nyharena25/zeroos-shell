@@ -21,7 +21,7 @@ KRunner's D-Bus runner interface `org.kde.krunner1` (V-SH50), as `org.zeroos.Zer
 
 | Method | Signature | Behaviour before P2 |
 |---|---|---|
-| `Match` | `s → a(sssida{sv})` | One match `(zeroai-unavailable, ZeroAI unavailable, zeroos-logo, 50, 1.0, {subtext, actions: []})` for a query addressed to Zero, none otherwise |
+| `Match` | `s → a(sssida{sv})` | One match `(zeroai-unavailable, ZeroAI unavailable, zeroai-logo, 50, 1.0, {subtext, actions: []})` for a query addressed to Zero, none otherwise |
 | `Actions` | `→ a(sss)` | No actions |
 | `Run` | `ss →` | Nothing |
 | `Teardown` | `→` | Nothing (nothing is kept) |

@@ -1,0 +1,21 @@
+# Maintainers
+
+Every component of `zeroos-shell`, its paths, its maintainer, its design document in the design
+repository (`ZeroOS/docs/os/components/`) and its decision rows (`ZeroOS/docs/os/13-decisions.md`).
+The owner maintains every component; an agent is named only as the last writer (AGENTS.md 11.3).
+`.github/CODEOWNERS` points every path to the owner.
+
+| Component | Paths | Maintainer | Last writer | Design document | Decision rows |
+|---|---|---|---|---|---|
+| Global theme (look-and-feel, colours, Plasma style, wallpaper, mark, panel layout) | `theme/`, `tools/make-colors.py`, `tools/make-wallpaper.py` | The owner | Claude Code | `zeroos-theme.md` (version 1) | OS-38, OS-42, OS-67, OS-72 |
+| Status bar: ZeroAI pill | `plasmoids/org.zeroos.zeroai/` | The owner | Claude Code | `zeroos-status-bar.md` (version 1) | OS-64, OS-65, OS-73, OS-186 |
+| Status bar: resource chips | `plasmoids/org.zeroos.resources/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-38, OS-40, OS-64, OS-73 |
+| Status bar: GPU helper | `helpers/zeroos-gpu-status/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-40, OS-64, OS-73, OS-187 |
+| Status bar: Spaces indicator | `plasmoids/org.zeroos.spaces/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-39, OS-64, OS-73 |
+| Status bar: layout control | `plasmoids/org.zeroos.layoutengine/` | The owner | Claude Code | `zeroos-status-bar.md`, `zeroos-layouts.md` | OS-64, OS-73, OS-126 |
+| Navigation spine | `plasmoids/org.zeroos.spine/` | The owner | Claude Code | `zeroos-spine.md` (version 2) | OS-38, OS-42, OS-64, OS-74, OS-188 |
+| KWin layout script | `kwin/scripts/org.zeroos.layouts/` | The owner | Claude Code | `zeroos-layouts.md` (version 1) | OS-38, OS-70, OS-126 |
+| Spaces | `session/` (scaffold; target `spaces/`) | The owner | Claude Code | `zeroos-spaces.md` (version 1) | OS-39, OS-66, OS-75 |
+| ZeroAI KRunner runner | `krunner/` | The owner | Claude Code | `zeroos-krunner-zeroai.md` (version 1) | OS-68, OS-76, AG-35, AG-132 |
+| Installer, checks, CI, test session | `install.sh`, `justfile`, `ci/`, `.github/workflows/`, `dev/` | The owner | Claude Code | `ZeroOS/docs/development-environment.md` | OS-41, OS-98, OS-99, OS-102, OS-108 |
+| Documentation | `README.md`, `docs/`, `CHANGELOG.md`, this file | The owner | Claude Code | AGENTS.md section 11 | — |

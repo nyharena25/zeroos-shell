@@ -1,0 +1,37 @@
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN" "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- zeroos-krunner-zeroai as org.zeroos.ZeroAIRunner at /runner: KRunner's runner interface (docs/api/README.md). Generated from the running service by busctl introspect (XML output). -->
+<node>
+  <interface name="org.kde.krunner1">
+    <!--
+     The matches for one query: at most one, "ZeroAI unavailable", before P2.
+     -->
+    <method name="Match">
+      <arg name="query" type="s" direction="in"/>
+      <arg type="a(sssida{sv})" direction="out"/>
+    </method>
+    <!--
+     No actions.
+     -->
+    <method name="Actions">
+      <arg type="a(sss)" direction="out"/>
+    </method>
+    <!--
+     Choosing the match does nothing before P2 (V-SH52).
+     -->
+    <method name="Run">
+      <arg name="_match_id" type="s" direction="in"/>
+      <arg name="_action_id" type="s" direction="in"/>
+    </method>
+    <!--
+     End of a match session; nothing is kept, so nothing to clear.
+     -->
+    <method name="Teardown">
+    </method>
+    <!--
+     Activation token before `Run`; unused, since nothing is opened.
+     -->
+    <method name="SetActivationToken">
+      <arg name="_token" type="s" direction="in"/>
+    </method>
+  </interface>
+</node>

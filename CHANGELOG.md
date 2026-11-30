@@ -1,0 +1,47 @@
+# Changelog
+
+User-visible changes of `zeroos-shell`, newest first. The image installs the shell at the commit
+pinned in `zeroos-image/shell.ref`; a version here becomes visible on the laptop when that pin
+moves (docs/dev/README.md, "Release").
+
+## Unreleased
+
+Alignment of the frozen scaffold (OS-46) with the approved designs, pull requests #2 to #7.
+
+### Added
+
+- `zeroos-gpu-status`, a sandboxed Rust user service that publishes the dGPU state on D-Bus as
+  `org.zeroos.GpuStatus1`, without ever waking the dGPU (OS-40, OS-73). It calls NVML at most once
+  every 15 s while the dGPU is awake, so the dGPU can still suspend (OS-187).
+- `zeroos-krunner-zeroai`, the ZeroAI runner of KRunner: a query starting with `zero` and more
+  words shows "ZeroAI unavailable" until phase P2; nothing happens when it is chosen (OS-76).
+- Layout presets are saved per Space in `~/.config/zeroos-layoutsrc` and come back after a
+  restart or a new login (OS-126).
+- Nested-session tests: `zeroai-pill`, `gpu-chip`, `spine`, `bar-controls`, `krunner-zeroai`.
+- Documentation: component READMEs, `docs/user/`, `docs/dev/`, `docs/api/`, this changelog,
+  `MAINTAINERS.md`, `CODEOWNERS`.
+
+### Changed
+
+- The owner's logos replace the placeholder mark (OS-189): the ZeroOS "Z" in the launcher and
+  the spine; the ZeroAI "ZA" (new icon `zeroai-logo`) for the KRunner runner and the pill.
+- No plasmoid runs a command any more (OS-64): the pill, the GPU chip, the Spaces indicator, the
+  layout control and the spine talk to D-Bus through Plasma's QML D-Bus module (OS-186).
+- The ZeroAI pill watches `org.zeroos.zeroai.Session1`, the name Zero's session owns: grey
+  "ZeroAI off" when it is absent, "ZeroAI" with "Core unavailable" when it is present (OS-65).
+- The GPU chip shows "—" while its helper is not running.
+- The spine opens System Monitor's Processes and Overview pages, Dolphin in the home folder and
+  System Settings through public Plasma routes; no helper service is involved (OS-188).
+- Choosing a preset no longer re-arranges the Space, except Organized chosen in the bar, which
+  arranges it once as before.
+- Preset shortcut names are fixed English; translated names would not have reached the script.
+
+### Removed
+
+- `plasmoids/org.zeroos.resources/contents/code/gpu-status.sh` and every use of Plasma's
+  `executable` engine.
+
+### Not yet aligned
+
+- Spaces are still created by the scaffold's first-run script (`session/`); the design ships
+  them as KWin defaults instead (OS-66, `zeroos-spaces.md`).

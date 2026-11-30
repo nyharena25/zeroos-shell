@@ -1,0 +1,101 @@
+# The ZeroOS shell: user guide
+
+What the shell adds to Plasma, how to use each part, how to undo it, and what each message means.
+Plasma's own features (applications, notifications, System Settings, KRunner's own results) work
+as usual and are not repeated here.
+
+## Concepts and glossary
+
+| Term | Meaning |
+|---|---|
+| Status bar | The floating bar at the top of every display: launcher, ZeroAI pill, Spaces, resource chips, layout control, clock (tray on the first display only) |
+| Spine | The vertical icon rail on the left of the first display: Home, Spaces, Library, Activity, System, Settings |
+| Space | One of five named virtual desktops: Home, Development, Research, Creative, Personal |
+| Pattern | A one-time arrangement of the current Space: Split, Grid, Overlap |
+| Preset | What happens to new windows on a Space: Traditional, Organized, Connected; one per Space |
+| Group | Windows of a Space that raise and minimise together |
+| ZeroAI | The agent layer of ZeroOS (repository `ZeroAI`). Until phase P2 its core is not installed; the shell says so rather than pretending |
+
+What the shell deliberately does not do: it shows no invented figure, runs no command from the
+bar or the spine, approves nothing, never wakes the dGPU to read it, and keeps working without
+ZeroAI.
+
+## Status bar
+
+### ZeroAI pill
+
+- **"ZeroAI off"** with a grey dot: Zero's session is not running. Nothing is broken; the desktop
+  works without it.
+- **"ZeroAI"** with a coloured dot, tooltip "Core unavailable": Zero's session runs, its core
+  arrives in phase P2.
+- Click the pill for details; **Open intent surface** opens KRunner.
+
+### Resource chips
+
+| Chip | Shows |
+|---|---|
+| CPU, RAM | Use in percent, with a ring; updated at most every 2 s |
+| GPU | Use in percent while the NVIDIA GPU is awake; **asleep** while it is powered down (it is never woken just to be read); **—** when no reading exists (see the tooltip) |
+| VRAM | Used video memory in GiB, only while the GPU is awake |
+
+GPU tooltip messages: "GPU asleep (not woken to read it)"; "GPU awake, no reading available" (the
+driver gave no figures, the next reading comes within 15 s); "No NVIDIA GPU"; "GPU …" (the GPU
+helper is not running; it restarts by itself).
+
+Utilisation and VRAM are read at most every 15 s while the GPU is awake, so the GPU can still power
+down when idle; the figures may be up to 15 s old (OS-187).
+
+### Spaces indicator
+
+Click a dot to go to that Space; scroll over the dots for the next or previous Space; hover a dot
+for its name.
+
+### Layout control
+
+Click the grid button:
+
+- **Layout presets** for the current Space. Traditional: nothing happens to new windows.
+  Organized: the Space is kept in a grid as windows open and close (choosing it arranges the
+  Space once at once). Connected: new windows join the Space's group. The choice is saved for that
+  Space and comes back after a restart or a new login.
+- **Arrange now**: Split (two front windows side by side), Grid, Overlap (cascade). Only the
+  active display is arranged.
+- **Connect or disconnect the active window** from the Space's group.
+
+Keyboard: Meta+Alt+S split, Meta+Alt+G grid, Meta+Alt+O overlap, Meta+Alt+C connect.
+KWin's own snapping and tiling (drag to an edge, Meta+T) stay available. To undo an arrangement,
+move or resize windows as usual; to undo a preset, choose Traditional. Groups are forgotten at
+logout.
+
+## Spine
+
+| Entry | Opens |
+|---|---|
+| Home | The Home Space (highlighted while you are on it) |
+| Spaces | KWin's Overview of all Spaces |
+| Library | Dolphin in your home folder |
+| Activity | System Monitor on its Processes page |
+| System | System Monitor on its Overview page |
+| Settings | System Settings |
+
+The arrow at the top expands the spine into a list with titles and subtitles. If an entry opens
+nothing, the application is missing from the system; Plasma shows its own error.
+
+## Spaces
+
+Five Spaces exist from the first login: Home, Development, Research, Creative, Personal. Rename,
+add or remove them in System Settings → Window Management → Virtual Desktops; ZeroOS never changes
+them back.
+
+## KRunner and ZeroAI
+
+Open KRunner (Alt+Space or the pill's button) and type as usual. A query that starts with `zero`
+followed by more words (`zero summarise my notes`) also shows **ZeroAI unavailable** —
+"Zero's core arrives in phase P2". Choosing it does nothing. The query is not kept or sent
+anywhere. To hide the result entirely: System Settings → Search → Plasma Search → disable "ZeroAI".
+
+## Look
+
+The ZeroOS global theme is applied to new accounts. To change it: System Settings → Colors &
+Themes → Global Theme. To get the ZeroOS panels back after changing them, apply the ZeroOS global
+theme with "Use desktop layout from theme" checked (this replaces your panel changes).
