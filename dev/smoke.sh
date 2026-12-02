@@ -14,14 +14,15 @@ fi
 nested=${ZEROOS_NESTED_HOME:-$HOME/.cache/zeroos-nested}
 export XDG_CONFIG_HOME="$nested/smoke-config"
 export XDG_DATA_HOME="$nested/smoke-data"
+export XDG_STATE_HOME="$nested/smoke-state"
 export XDG_CACHE_HOME="$nested/smoke-cache"
 # startplasma puts the look-and-feel's kdedefaults layer on the config path; plasmashell
 # started directly does not, so do it here.
 # The Spaces defaults (spaces/) stand in for /etc/xdg, after the look-and-feel layer.
 xdg_defaults="$nested/smoke-xdg"
 export XDG_CONFIG_DIRS="$XDG_CONFIG_HOME/kdedefaults:$xdg_defaults:${XDG_CONFIG_DIRS:-/etc/xdg}"
-rm -rf -- "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$xdg_defaults"   # a first-login session every run
-mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$out" "$nested/smoke-desktop"
+rm -rf -- "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$xdg_defaults"   # a first-login session every run
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$out" "$nested/smoke-desktop"
 # An empty Desktop folder, so the host's desktop icons stay out of the test.
 printf 'XDG_DESKTOP_DIR="%s"\n' "$nested/smoke-desktop" >"$XDG_CONFIG_HOME/user-dirs.dirs"
 export PATH="$nested/smoke-bin:$PATH"

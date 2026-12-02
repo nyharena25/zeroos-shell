@@ -45,7 +45,7 @@ runner's `SystemdService` line so a plain session bus can start it.
 | `ACTIONS=1 dev/smoke.sh` | Exercises KWin shortcuts and the pill with screenshots |
 | `dev/nested-plasma.sh` | An interactive nested Plasma window on the host: installs the working tree, applies the ZeroOS look and panels on the first run (`RESET=1` again), own Desktop folder |
 
-The sessions use their own config, data and cache folders under `~/.cache/zeroos-nested/`, never
+The sessions use their own config, data, state and cache folders under `~/.cache/zeroos-nested/`, never
 the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds to wait, default 10),
 `ZEROOS_NESTED_HOME`.
 
