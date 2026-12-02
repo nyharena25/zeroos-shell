@@ -19,15 +19,17 @@ fi
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 
-# The session's own bus, config, data, cache, binaries and Desktop folder, so it never reads or
+# The session's own bus, config, data, state, cache, binaries and Desktop folder, so it never reads or
 # writes the host's settings and does not show the host's ~/Desktop.
 nested=${ZEROOS_NESTED_HOME:-$HOME/.cache/zeroos-nested}
 export XDG_CONFIG_HOME="$nested/config"
 export XDG_DATA_HOME="$nested/data"
+export XDG_STATE_HOME="$nested/state"
 export XDG_CACHE_HOME="$nested/cache"
 xdg_defaults="$nested/xdg-defaults"   # stands in for /etc/xdg (Spaces defaults, spaces/)
 desktop_dir="$nested/desktop"
-mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$desktop_dir"
+[[ "${RESET:-0}" == 1 ]] && rm -rf -- "$XDG_STATE_HOME"
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$desktop_dir"
 printf 'XDG_DESKTOP_DIR="%s"\n' "$desktop_dir" >"$XDG_CONFIG_HOME/user-dirs.dirs"
 # startplasma adds the look-and-feel's kdedefaults layer to the config path; do the same.
 export XDG_CONFIG_DIRS="$XDG_CONFIG_HOME/kdedefaults:$xdg_defaults:${XDG_CONFIG_DIRS:-/etc/xdg}"

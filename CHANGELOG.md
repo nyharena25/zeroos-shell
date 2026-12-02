@@ -8,6 +8,8 @@ moves (docs/dev/README.md, "Release").
 
 ### Fixed
 
+- `dev/nested-plasma.sh` and `dev/smoke.sh` isolate `XDG_STATE_HOME` under `~/.cache/zeroos-nested/`
+  so KWin does not read the host's `~/.local/state/kwinstaterc` and open on the wrong Space.
 - `zeroos-gpu-status` and `zeroos-krunner-zeroai` exit when their session bus goes away (within 3 s
   and 30 s), instead of running on after the session ends.
 
