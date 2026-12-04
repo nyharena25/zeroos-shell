@@ -48,6 +48,8 @@ jobs:
         run: just qml
       - name: ShellCheck
         run: just shellcheck
+      - name: Language rule (V-45)
+        run: just languages
       - name: QML modules (build and unit tests)
         run: just qml-modules
       - name: QML module documentation (Doxygen)

@@ -1,0 +1,21 @@
+# zeroos-gen: generators for zeroos-shell's committed theme files and Zero's 3D body. Replaces the
+# Python tools (AGENTS.md section 3 item 5, OS-55: Python only inside ZeroAI's sandboxed workers).
+[package]
+name = "zeroos-gen"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/nyharena25/zeroos-shell"
+description = "Writes the ZeroOS colour schemes, Aurorae decorations, wallpaper and Zero's poseable avatar"
+publish = false
+
+[dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+# AGENTS.md section 11.2: no public item without a documentation comment.
+[lints.rust]
+missing_docs = "deny"
+
+[profile.release]
+codegen-units = 1
+strip = true

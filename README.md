@@ -56,7 +56,7 @@ presets after a real KWin restart and login (V-SH55).
 | `install.sh` | Installs everything into a data prefix (development or image) |
 | `dev/` | Development box, nested and headless Plasma sessions, session tests |
 | `ci/`, `.github/` | File guard, CI workflow, CODEOWNERS |
-| `tools/` | Generators for the colours and the wallpaper |
+| `tools/zeroos-gen/` | Rust generators: colours, window frames, wallpaper, Zero's 3D body |
 | `docs/user/` | What each part does for the owner and how to use it |
 | `docs/dev/` | Setup, build, test, tools, release and rollback |
 | `docs/api/` | D-Bus interfaces, configuration files, shortcuts and units |

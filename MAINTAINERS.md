@@ -7,7 +7,7 @@ The owner maintains every component; an agent is named only as the last writer (
 
 | Component | Paths | Maintainer | Last writer | Design document | Decision rows |
 |---|---|---|---|---|---|
-| Global theme (look-and-feel, colours, Plasma style, wallpaper, mark, panel layout) | `theme/`, `tools/make-colors.py`, `tools/make-aurorae.py`, `tools/make-wallpaper.py` | The owner | Claude Code | `zeroos-theme.md` (version 2) | OS-38, OS-42, OS-67, OS-72, OS-211, OS-213, OS-222, OS-223 |
+| Global theme (look-and-feel, colours, Plasma style, wallpaper, mark, panel layout) | `theme/`, `tools/zeroos-gen/` | The owner | Claude Code | `zeroos-theme.md` (version 2) | OS-38, OS-42, OS-67, OS-72, OS-211, OS-213, OS-222, OS-223 |
 | Status bar: ZeroAI pill | `plasmoids/org.zeroos.zeroai/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-64, OS-65, OS-73, OS-186, OS-224 |
 | Status bar: resource chips | `plasmoids/org.zeroos.resources/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-38, OS-40, OS-64, OS-73, OS-224 |
 | Status bar: GPU helper | `helpers/zeroos-gpu-status/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-40, OS-64, OS-73, OS-187 |

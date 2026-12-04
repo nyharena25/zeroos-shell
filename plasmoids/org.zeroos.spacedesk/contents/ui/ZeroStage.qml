@@ -1,6 +1,6 @@
 // Zero's stage on Home (zeroos-spacedesk.md section 18.2, OS-255): a Qt Quick 3D floor with a
 // perspective grid and a horizon glow, and Zero's own rigged body converted from zeroai.vrm by
-// tools/make-zero-avatar.py at install time. She stands with her arms down, breathes, follows the
+// `zeroos-gen avatar` (tools/zeroos-gen) at install time. She stands with her arms down, breathes, follows the
 // pointer with her head, walks where the floor is clicked, roams on her own and turns to face where
 // she goes. Without the converted model she is drawn as her full-body image, which walks the same
 // way. The view renders only while `active` is true (Home shown).

@@ -6,13 +6,14 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 base := env("BASE", "origin/main")
 
 # Run every check, in order; stops at the first failure.
-check: metadata qml shellcheck helpers qml-modules qml-doc diff-check files secrets
+check: metadata qml shellcheck languages helpers qml-modules qml-doc diff-check files secrets
 
-# Rust services under helpers/ and krunner/ (OS-64, OS-68), with the rustup toolchain in
+# Rust services under helpers/ and krunner/ (OS-64, OS-68) and the generators in tools/zeroos-gen/,
+# with the rustup toolchain in
 # ~/.cargo/bin: rustfmt, clippy with warnings as errors, tests, the documentation gate
 # (missing_docs denied, rustdoc warnings fail) and cargo-deny licences.
 helpers:
-    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/; do echo "== $d"; (cd "$d" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked && cargo deny check licenses); done
+    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/ tools/zeroos-gen/; do echo "== $d"; (cd "$d" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked && cargo deny check licenses); done
 
 # Compiled QML modules under qml/ (zeroos-files.md, OS-237): CMake build with warnings as errors,
 # then their QtTest unit tests. Output in build/qml/<module>/; install.sh installs from there.
@@ -24,9 +25,13 @@ qml-modules:
 qml-doc:
     for d in qml/*/; do echo "== $(basename "$d")"; (cd "$d" && doxygen Doxyfile); done
 
-# Release build of every helper, for install.sh (the image builds them the same way).
+# Release build of every helper and of zeroos-gen, for install.sh (the image builds them the same way).
 build-helpers:
-    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/; do (cd "$d" && cargo build --release --locked); done
+    export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/ tools/zeroos-gen/; do (cd "$d" && cargo build --release --locked); done
+
+# Language rule (V-45, OS-55): no Python file in this repository.
+languages:
+    ci/check-languages.sh
 
 # Every Plasma package metadata.json is valid JSON.
 metadata:

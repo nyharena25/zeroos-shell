@@ -8,8 +8,11 @@ moves (docs/dev/README.md, "Release").
 
 ### Added
 
+- `tools/zeroos-gen` (Rust) replaces the four Python generators (colours, Aurorae frames,
+  wallpaper, Zero's avatar), with the same output; `just languages` fails on any Python file
+  (V-45, OS-55).
 - Home version 3 (`zeroos-spacedesk.md` section 18, OS-255): a living desktop with Zero's own
-  3D body (from `zeroai.vrm`, converted at install by `tools/make-zero-avatar.py` with Qt's
+  3D body (from `zeroai.vrm`, converted at install by `zeroos-gen avatar` with Qt's
   balsam) on a 3D floor, walking where you click, roaming, Center and Mini; glass widgets you
   drag (ZeroOS, Telemetry, Notifications, Music, Events, Shortcuts, Notes, Weather, News, AI
   usage, Cloud billing); a spotlight that grows a widget and sends Zero to it.

@@ -100,10 +100,12 @@ JSDoc-style comment, checked in review (AGENTS.md 11.2).
 | `dev/smoke.sh` | Headless session and tests | `[OUT_DIR]` (default `build/smoke`); env above; re-enters the box when run on the host |
 | `dev/nested-plasma.sh` | Interactive nested session with the ZeroOS shell | env `WIDTH`, `HEIGHT`, `RESET=1` (re-apply the look and panels), `SETTLE`, `ZEROOS_NESTED_HOME` |
 | `ci/check-files.sh` | Refuse forbidden files since a base commit (OS-98) | `BASE`; 0 pass, 1 forbidden file, 2 usage or git error; `.forbidden-allow` lists exceptions |
-| `tools/make-colors.py` | Generate the four colour schemes and Plasma style colours from the palettes, then check contrast (V-SH63) | `REPO_ROOT` writes and checks; `--check` only checks; exit 1 when a text pair is below 4.5:1 |
-| `tools/make-aurorae.py` | Generate the four Aurorae window decorations from the same palettes | `REPO_ROOT`; exit 0 |
-| `tools/make-wallpaper.py` | Generate the wallpaper PNG | `OUT.png [WIDTH HEIGHT]` |
-| `just <target>` | `check`, `metadata`, `qml`, `shellcheck`, `helpers`, `build-helpers`, `diff-check`, `files`, `secrets`, `smoke` | `BASE` env sets the comparison commit (default `origin/main`) |
+| `ci/check-languages.sh` | Language rule V-45 (OS-55): fails when any Python file is tracked | none; 0 pass, 1 Python found |
+| `zeroos-gen colors` (`tools/zeroos-gen/target/release/zeroos-gen`, built by `just build-helpers`) | Generate the four colour schemes and Plasma style colours from the palettes in `tools/zeroos-gen/src/palette.rs`, then check contrast (V-SH63) | `REPO_ROOT` writes and checks; `--check` only checks; exit 1 when a text pair is below 4.5:1 |
+| `zeroos-gen aurorae` | Generate the four Aurorae window decorations from the same palettes | `REPO_ROOT`; exit 0 |
+| `zeroos-gen wallpaper` | Generate the wallpaper PNG (pixels identical to the committed one) | `OUT.png [WIDTH HEIGHT]` |
+| `zeroos-gen avatar` | Convert Zero's `zeroai.vrm` into the poseable `ZeroAvatar.qml` with Qt's balsam (install.sh runs it) | `MODEL.vrm OUT_DIR [BALSAM]` |
+| `just <target>` | `check`, `metadata`, `qml`, `shellcheck`, `languages`, `helpers`, `build-helpers`, `diff-check`, `files`, `secrets`, `smoke` | `BASE` env sets the comparison commit (default `origin/main`) |
 
 CI (`.github/workflows/checks.yml`): job **Shell checks** in the Fedora toolbox container (metadata,
 qmllint, ShellCheck, diff check, file guard, gitleaks) and job **Rust helpers** on the Ubuntu runner

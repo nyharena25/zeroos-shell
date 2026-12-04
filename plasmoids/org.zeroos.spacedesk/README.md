@@ -19,7 +19,7 @@ and the dock of the first display. The Space is read when the change arrives, no
 ## Zero's body and the spotlight
 
 `install.sh` converts the owner's rigged model (`zeroai.vrm`, 13 MB, not in this repository;
-`ZEROOS_AVATAR_VRM` names it) with `tools/make-zero-avatar.py` and Qt's `balsam`
+`ZEROOS_AVATAR_VRM` names it) with `zeroos-gen avatar` (tools/zeroos-gen) and Qt's `balsam`
 (`qt6-qtquick3d-devel`) into `~/.local/share/zeroos/avatar/ZeroAvatar.qml`, which has a pose
 property per driven joint (`pose_L_UpperArm`, ... in degrees). `ZeroStage.qml` lowers the arms,
 breathes, walks (legs, arms, hips, bob), turns to face where she goes and follows the pointer with
