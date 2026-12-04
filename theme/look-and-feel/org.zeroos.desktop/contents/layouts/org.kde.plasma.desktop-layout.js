@@ -69,7 +69,19 @@ spine.floating = true;
 var spineWidget = spine.addWidget("org.zeroos.spine");
 spineWidget.globalShortcut = "Meta+S";   // expand or collapse (OS-199, zeroos-spine version 3)
 
-// Dock
+// Bottom-left Today hub pill (owner's design section 6, OS-254): created first so
+// panels().filter(p => p.location == "bottom")[0] finds it and its popup opens directly above it.
+var dockTodayPanel = new Panel;
+dockTodayPanel.location = "bottom";
+dockTodayPanel.height = 48;
+dockTodayPanel.lengthMode = "fit";
+dockTodayPanel.alignment = "left";
+dockTodayPanel.floating = true;
+dockTodayPanel.hiding = "dodgewindows";
+var dockToday = dockTodayPanel.addWidget("org.zeroos.today");
+dockToday.globalShortcut = "Meta+W";
+
+// Bottom-center Dock: per-Space pinned apps, open windows and Ask ZeroAI (OS-228).
 var dock = new Panel;
 dock.location = "bottom";
 dock.height = 48;
@@ -77,10 +89,4 @@ dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.floating = true;
 dock.hiding = "dodgewindows";
-// The ZeroOS dock (zeroos-dock.md, OS-228): per-Space pinned apps, the Space's windows and the
-// Ask ZeroAI input, in place of Plasma's task manager.
-// The Today button is a second Today hub, so its popup opens right above it (owner's design
-// section 6, OS-254); it holds Meta+W (OS-199). The bar's clock keeps its own popup.
-var dockToday = dock.addWidget("org.zeroos.today");
-dockToday.globalShortcut = "Meta+W";
 dock.addWidget("org.zeroos.dock");

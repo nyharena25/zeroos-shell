@@ -10,6 +10,7 @@ import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import org.kde.taskmanager as TaskManager
 import org.kde.plasma.workspace.dbus as DBus
 
 PlasmoidItem {
@@ -17,16 +18,40 @@ PlasmoidItem {
 
     /** The bus name zeroai-session owns (AG-133). */
     readonly property string busName: "org.zeroos.zeroai.Session1"
+    /** Planned session bus name for the full ZeroAI workspace (AG-291). */
+    readonly property string appBusName: "org.zeroos.zeroai.App1"
     /** True while a process owns busName. */
     readonly property bool sessionPresent: watcher.registered
+    /** True while a running zeroai-app owns appBusName. */
+    readonly property bool appBusPresent: appWatcher.registered
+    /** Honest status message shown if ZeroAI app could not be opened. */
+    property string launchError: ""
 
     toolTipMainText: "ZeroAI"
-    toolTipSubText: sessionPresent ? i18n("Core unavailable") : i18n("ZeroAI off")
+    toolTipSubText: sessionPresent
+        ? i18n("Open ZeroAI Chat · Core unavailable")
+        : i18n("Open ZeroAI Chat · ZeroAI core off")
 
     DBus.DBusServiceWatcher {
         id: watcher
         busType: DBus.BusType.Session
         watchedService: root.busName
+    }
+
+    DBus.DBusServiceWatcher {
+        id: appWatcher
+        busType: DBus.BusType.Session
+        watchedService: root.appBusName
+    }
+
+    TaskManager.TasksModel {
+        id: zeroaiTasks
+        filterByVirtualDesktop: false
+        filterByActivity: false
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        separateLaunchers: true
+        launchInPlace: false
+        launcherList: ["applications:org.zeroos.zeroai.app.desktop"]
     }
 
     /** Opens KRunner, the intent surface (AG-35), through its D-Bus interface. */
@@ -42,9 +67,57 @@ PlasmoidItem {
         });
     }
 
+    /** Opens or focuses the ZeroAI Chat workspace (`zeroai-app --mode chat`). */
+    function openZeroAiChat() {
+        root.launchError = "";
+        if (root.appBusPresent) {
+            DBus.SessionBus.asyncCall({
+                service: root.appBusName,
+                path: "/org/zeroos/zeroai/App1",
+                iface: "org.zeroos.zeroai.App1",
+                member: "ShowMode",
+                arguments: ["chat"]
+            }, function() {}, function(reply) {
+                console.warn("zeroai-app ShowMode failed: " + (reply.error ? reply.error.message : reply));
+            });
+            return;
+        }
+        for (let i = 0; i < zeroaiTasks.count; ++i) {
+            const idx = zeroaiTasks.makeModelIndex(i);
+            if (!zeroaiTasks.data(idx, TaskManager.AbstractTasksModel.IsWindow)) {
+                continue;
+            }
+            const appId = String(zeroaiTasks.data(idx, TaskManager.AbstractTasksModel.AppId) || "").toLowerCase();
+            const url = String(zeroaiTasks.data(idx, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon) || "").toLowerCase();
+            if (appId.indexOf("zeroai") >= 0 || url.indexOf("zeroai") >= 0) {
+                zeroaiTasks.requestActivate(idx);
+                return;
+            }
+        }
+        for (let i = 0; i < zeroaiTasks.count; ++i) {
+            const idx = zeroaiTasks.makeModelIndex(i);
+            if (zeroaiTasks.data(idx, TaskManager.AbstractTasksModel.IsLauncher)
+                && String(zeroaiTasks.data(idx, TaskManager.AbstractTasksModel.AppId) || "").length > 0) {
+                zeroaiTasks.requestNewInstance(idx);
+                return;
+            }
+        }
+        root.launchError = i18n("ZeroAI app is not installed yet.");
+        root.expanded = true;
+    }
+
     compactRepresentation: MouseArea {
         Layout.minimumWidth: pill.implicitWidth + Kirigami.Units.largeSpacing * 2
-        onClicked: root.expanded = !root.expanded
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                root.expanded = !root.expanded;
+            } else {
+                root.openZeroAiChat();
+            }
+        }
 
         // Thin separator before this group (status bar version 2, section 17.1).
         Rectangle {
@@ -83,12 +156,29 @@ PlasmoidItem {
             wrapMode: Text.Wrap
             text: root.sessionPresent
                 ? i18n("Zero's session is running; the core is not available yet.")
-                : i18n("ZeroAI is off. The desktop works without it.")
+                : i18n("ZeroAI core is off. The standalone ZeroAI workspace opens locally.")
         }
-        PC3.Button {
-            icon.name: "search"
-            text: i18n("Open intent surface")
-            onClicked: { root.expanded = false; root.openIntentSurface(); }
+        PC3.Label {
+            visible: root.launchError.length > 0
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            color: Kirigami.Theme.negativeTextColor
+            text: root.launchError
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+            PC3.Button {
+                icon.name: "zeroai-logo"
+                text: i18n("Open ZeroAI Chat")
+                highlighted: true
+                onClicked: { root.expanded = false; root.openZeroAiChat(); }
+            }
+            PC3.Button {
+                icon.name: "search"
+                text: i18n("Intent surface")
+                onClicked: { root.expanded = false; root.openIntentSurface(); }
+            }
         }
     }
 }
