@@ -9,7 +9,7 @@ as usual and are not repeated here.
 | Term | Meaning |
 |---|---|
 | Status bar | The floating bar at the top of every display, in three zones: left, the ZeroOS button, ZeroAI pill, Spaces and layout preset; centre, the clock and notification bell; right, the resource chips and theme switcher (tray on the first display only) |
-| Spine | The vertical icon rail on the left of the first display: Home, Spaces, Library, Activity, System, Settings |
+| Spine | The vertical icon rail on the left of the first display: Home, Spaces, Library, System Monitor, Settings; hidden on the Creative and Personal Spaces |
 | Space | One of five named virtual desktops: Home, Development, Research, Creative, Personal |
 | Pattern | A one-time arrangement of the current Space: Split, Grid, Overlap |
 | Preset | What happens to new windows on a Space: Traditional, Organized, Connected; one per Space |
@@ -88,13 +88,14 @@ logout.
 | Entry | Opens |
 |---|---|
 | Home | The Home Space (highlighted while you are on it) |
-| Spaces | KWin's Overview of all Spaces |
+| Spaces | The overview of all Spaces (KWin's Overview until the ZeroOS overview is installed) |
 | Library | Dolphin in your home folder |
-| Activity | System Monitor on its Processes page |
-| System | System Monitor on its Overview page |
+| System Monitor | System Monitor on its Overview page; its Processes page is one click away inside |
 | Settings | System Settings |
 
-The arrow at the top expands the spine into a list with titles and subtitles. If an entry opens
+The arrow at the top, or Meta+S, expands the spine into a list with titles and subtitles. On the
+Creative and Personal Spaces the spine hides; touch the left edge with the pointer to bring it back
+while you are there. If an entry opens
 nothing, the application is missing from the system; Plasma shows its own error.
 
 ## Spaces

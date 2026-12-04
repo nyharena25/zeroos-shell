@@ -3,12 +3,12 @@
     "KPlugin": {
         "Authors": [{ "Name": "ZeroOS" }],
         "Category": "Windows and Tasks",
-        "Description": "ZeroOS navigation spine: Home, Spaces, Library, Activity, System, Settings",
+        "Description": "ZeroOS navigation spine: Home, Spaces, Library, System Monitor, Settings",
         "Icon": "go-home",
         "Id": "org.zeroos.spine",
         "License": "Apache-2.0",
         "Name": "ZeroOS Navigation Spine",
-        "Version": "0.1"
+        "Version": "0.3"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

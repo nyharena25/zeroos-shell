@@ -66,7 +66,7 @@ the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds 
 | Rust unit tests | `just helpers` | 12 tests in the GPU helper, 3 in the runner |
 | `zeroai-pill` | `TESTS=zeroai-pill dev/smoke.sh` | Pill loads; screenshots with and without `org.zeroos.zeroai.Session1` |
 | `gpu-chip` | `TESTS=gpu-chip dev/smoke.sh` | Resources plasmoid loads; helper publishes `State`; screenshots |
-| `spine` | `TESTS=spine dev/smoke.sh` | V-SH17, V-SH22, Activity and Library routes |
+| `spine` | `TESTS=spine dev/smoke.sh` | V-SH17, V-SH22, five entries with the System Monitor and Library routes (V-SH67), hiding on Spaces 4 and 5 (V-SH68) |
 | `bar-controls` | `TESTS=bar-controls dev/smoke.sh` | Spaces and layout plasmoids load; V-SH17; Space switch; V-SH55 read side |
 | `status-bar` | `TESTS=status-bar dev/smoke.sh` | Status bar version 2: four plasmoids load, V-SH17, three zones in order, one bell, Hardware Monitor opens and writes no file (V-SH66 file part); screenshots |
 | `theme` | `TESTS=theme dev/smoke.sh` | Panel thicknesses (V-SH62), Aurorae frames per theme (V-SH61), a screenshot of each theme |

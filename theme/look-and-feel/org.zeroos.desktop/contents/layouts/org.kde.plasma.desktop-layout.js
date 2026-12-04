@@ -49,7 +49,8 @@ spine.height = 46; // collapsed width; expanded 210 px is the spine's own popup
 spine.lengthMode = "fit";
 spine.alignment = "center";
 spine.floating = true;
-spine.addWidget("org.zeroos.spine");
+var spineWidget = spine.addWidget("org.zeroos.spine");
+spineWidget.globalShortcut = "Meta+S";   // expand or collapse (OS-199, zeroos-spine version 3)
 
 // Dock
 var dock = new Panel;

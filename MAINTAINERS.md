@@ -14,7 +14,7 @@ The owner maintains every component; an agent is named only as the last writer (
 | Status bar: Spaces indicator | `plasmoids/org.zeroos.spaces/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-39, OS-64, OS-73, OS-224 |
 | Status bar: layout control | `plasmoids/org.zeroos.layoutengine/` | The owner | Claude Code | `zeroos-status-bar.md`, `zeroos-layouts.md` | OS-64, OS-73, OS-126, OS-224 |
 | Status bar: theme switcher | `plasmoids/org.zeroos.themeswitch/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-64, OS-199, OS-211, OS-224 |
-| Navigation spine | `plasmoids/org.zeroos.spine/` | The owner | Claude Code | `zeroos-spine.md` (version 2) | OS-38, OS-42, OS-64, OS-74, OS-188 |
+| Navigation spine | `plasmoids/org.zeroos.spine/` | The owner | Claude Code | `zeroos-spine.md` (version 3) | OS-38, OS-42, OS-64, OS-74, OS-188, OS-200, OS-201, OS-225 |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | The owner | Claude Code | `zeroos-layouts.md` (version 1) | OS-38, OS-70, OS-126 |
 | Spaces | `spaces/` | The owner | Claude Code | `zeroos-spaces.md` (version 1) | OS-39, OS-66, OS-75 |
 | ZeroAI KRunner runner | `krunner/` | The owner | Claude Code | `zeroos-krunner-zeroai.md` (version 1) | OS-68, OS-76, AG-35, AG-132 |

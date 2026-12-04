@@ -18,6 +18,8 @@ moves (docs/dev/README.md, "Release").
   new theme switcher), a temperature chip, the RAM chip in GiB, the Hardware Monitor popover with
   60 s charts kept in memory, and thin separators between groups. The Plasma launcher is replaced
   by the ZeroOS button. The pill always reads "ZeroAI" with a grey or green dot.
+- Spine version 3 (`zeroos-spine.md` section 17, OS-225): five entries (Activity and System become
+  one System Monitor entry), Meta+S expands it, and it hides on the Creative and Personal Spaces.
 - `org.zeroos.themeswitch`: shows the current theme and opens the Global Theme page (click or
   Meta+T).
 - Nested-session tests `status-bar`, `theme` (V-SH61, V-SH62) and `desktop-probes` (V-SH60, V-SH68, V-SH73,
