@@ -1,8 +1,8 @@
 # shellcheck shell=bash disable=SC2154  # run by dev/smoke.sh with bash; $out is exported there
 # Space desktops (ZeroOS zeroos-spacedesk.md v3, OS-232, OS-252, OS-255): the widget sits on the first
 # display's desktop, loads without QML errors, has no command engine (V-SH17), and shows Home's
-# cards on Space 1, the Personal icons and cards on Space 5, the Cloud Connect card on Space 6 and
-# nothing on Spaces 2 to 4 (V-SH90, from its own log lines); six desktops exist (V-SH99 part).
+# cards on Space 1, the Research desk on Space 3, the Personal sidebar and widgets on Space 5, the Cloud Connect card on Space 6 and
+# nothing on Spaces 2 and 4 (V-SH90, from its own log lines); six desktops exist (V-SH99 part).
 # Home version 3: Zero's body (3D when the converted model is installed, V-SH105), a saved widget
 # position drawn in place (V-SH103), and the spotlight set through evaluateScript (V-SH104).
 # Screenshots: spacedesk-space<N>.png, home-moved.png, home-spotlight.png. Run: TESTS=spacedesk dev/smoke.sh
@@ -28,7 +28,7 @@ fi
 n=$(dbus-send --session --print-reply --dest=org.kde.KWin /VirtualDesktopManager org.freedesktop.DBus.Properties.Get \
     string:org.kde.KWin.VirtualDesktopManager string:count 2>&1 | grep -o 'uint32 [0-9]*' | awk '{print $2}')
 if [[ "$n" == 6 ]]; then pass "V-SH99: six Spaces"; else fail "V-SH99: $n Spaces"; fi
-declare -A want=([1]=home [2]=none [3]=none [4]=none [5]=personal [6]=cloud)
+declare -A want=([1]=home [2]=none [3]=research [4]=none [5]=personal [6]=cloud)
 for d in 2 3 4 5 6 1; do
   desk "$d"
   got=$(grep -a "zeroos-spacedesk: space $d shows" "$out/plasmashell.log" | tail -1 | awk '{print $NF}')
@@ -65,3 +65,14 @@ sleep 5
 spectacle --background --nonotify --fullscreen --output "$out/home-walked.png" >/dev/null 2>&1 || true
 if grep -aA2 "zeroos-spacedesk: spotlit music card" "$out/plasmashell.log" | grep -q "Zero walks to"; then pass "V-SH104: Zero walks ($(grep -ao 'Zero walks to [-0-9. ]*' "$out/plasmashell.log" | tail -1))"; else fail "V-SH104: Zero did not walk"; fi
 echo "INFO check home-moved.png (Telemetry at 420,40), home-spotlight.png (Music grown with a glow), home-walked.png (Zero under Music) by eye"
+
+# ---- Research version 5 (section 20) ----
+# V-SH107: the Research desk draws a saved state (written by config, as the desk saves it). Test data
+# lives only in this nested session's applet configuration.
+desk 3
+script "var a=$w; a.currentConfigGroup=[\"General\"]; a.writeConfig(\"research\", JSON.stringify({question:\"Which layout helps readers resume after an interruption?\", next:\"Compare the two CHI papers' figures\", edited:new Date().toISOString(), sources:[{id:\"s1\",title:\"No task left behind (CHI 2005)\",url:\"https://example.org/chi05\",read:true},{id:\"s2\",title:\"When the Tab Comes Due (CHI 2021)\",url:\"https://example.org/chi21\",read:false}], evidence:[{id:\"e1\",quote:\"57% of working spheres are interrupted\",source:\"s1\"}], notes:\"Claim: a resume cue shortens the lag.\"})); print(\"ok\")" >/dev/null
+sleep 3
+spectacle --background --nonotify --fullscreen --output "$out/research-filled.png" >/dev/null 2>&1 || true
+saved=$(script "var a=$w; a.currentConfigGroup=[\"General\"]; print(a.readConfig(\"research\",\"\"))")
+if [[ "$saved" == *'"source":"s1"'* ]]; then pass "V-SH107: research desk state saved in the applet's configuration"; else fail "V-SH107: research '$saved'"; fi
+echo "INFO check spacedesk-space3.png (empty Research desk) and research-filled.png (question, 2 sources, 1 quote, notes) by eye"

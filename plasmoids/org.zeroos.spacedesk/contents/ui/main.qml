@@ -1,7 +1,7 @@
 // ZeroOS Space desktops (docs/os/components/zeroos-spacedesk.md version 3; OS-205, OS-217 to OS-220,
 // OS-232, OS-252, OS-255). One widget on the first display's desktop draws each Space's own content
 // (Plasma's desktop belongs to a screen, not to a Space; V-SH90): on Home a living desktop, glass
-// widgets the owner drags over Zero's 3D stage (ZeroStage.qml, GlassCard.qml; section 18), on Personal a sidebar of its applications and a widget board (PersonalDesk.qml), and
+// widgets the owner drags over Zero's 3D stage (ZeroStage.qml, GlassCard.qml; section 18), on Research the sensemaking desk (ResearchDesk.qml), on Personal a sidebar of its applications and a widget board (PersonalDesk.qml), and
 // nothing on Development, Research and Creative. The right side stays free for the avatar
 // (zeroai-avatar). Sensors are read only while Home is shown. Applications start through Plasma's
 // task model; tasks, agenda and health come from org.zeroos.files. No command (OS-64); no activity
@@ -24,8 +24,8 @@ PlasmoidItem {
 
     /** Index of the current Space, 0 to 4, or -1. */
     readonly property int spaceIndex: spaces.desktopIds.indexOf(spaces.currentDesktop)
-    /** What this Space shows: "home", "personal", "cloud" or "none". */
-    readonly property string mode: spaceIndex === 0 ? "home" : spaceIndex === 4 ? "personal" : spaceIndex === 5 ? "cloud" : "none"
+    /** What this Space shows: "home", "research", "personal", "cloud" or "none". */
+    readonly property string mode: spaceIndex === 0 ? "home" : spaceIndex === 2 ? "research" : spaceIndex === 4 ? "personal" : spaceIndex === 5 ? "cloud" : "none"
     /** True while a KRDC window is on the Cloud Space; the Connect card then hides (OS-252). */
     readonly property bool krdcOnCloud: {
         const cloudId = spaces.desktopIds[5];
@@ -282,7 +282,7 @@ PlasmoidItem {
         // The mode is computed here, at call time: inside this handler the mode binding may
         // still hold the previous Space.
         const i = root.spaceIndex;
-        const m = i === 0 ? "home" : i === 4 ? "personal" : i === 5 ? "cloud" : "none";
+        const m = i === 0 ? "home" : i === 2 ? "research" : i === 4 ? "personal" : i === 5 ? "cloud" : "none";
         if (m === "personal" || m === "home") {
             root.events = Agenda.eventsOn(new Date());
         }
@@ -806,6 +806,12 @@ PlasmoidItem {
                     onClicked: cloudWindows.requestNewInstance(cloudWindows.makeModelIndex(row))
                 }
             }
+        }
+
+        // Research: the resume strip and the Sources, Evidence and Synthesis columns (section 20).
+        ResearchDesk {
+            anchors.fill: parent
+            visible: root.mode === "research"
         }
 
         // Personal: the sidebar of Personal applications and the widget board (section 19).

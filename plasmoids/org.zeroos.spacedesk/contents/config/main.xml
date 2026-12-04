@@ -26,6 +26,11 @@
     <entry name="memryNote" type="String">
       <default></default>
     </entry>
+    <!-- Research: the desk as JSON, {"question", "next", "edited", "sources": [{"id", "title", "url",
+         "read"}], "evidence": [{"id", "quote", "source"}], "notes"} (section 20). -->
+    <entry name="research" type="String">
+      <default>{}</default>
+    </entry>
     <!-- Spotlight request: "<widget name>@<any changing token>". ZeroAI sets it through
          org.kde.PlasmaShell.evaluateScript; the widget grows and Zero walks to it. -->
     <entry name="spotlight" type="String">
