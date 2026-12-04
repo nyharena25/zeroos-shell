@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "Windows and Tasks",
+        "Description": "ZeroOS dock: Today, the current Space's pinned apps and open windows, and the Ask ZeroAI input",
+        "Icon": "user-desktop",
+        "Id": "org.zeroos.dock",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Dock",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

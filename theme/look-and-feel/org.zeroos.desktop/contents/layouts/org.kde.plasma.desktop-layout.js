@@ -60,11 +60,6 @@ dock.lengthMode = "fit";
 dock.alignment = "center";
 dock.floating = true;
 dock.hiding = "dodgewindows";
-var tasks = dock.addWidget("org.kde.plasma.icontasks");
-tasks.currentConfigGroup = ["General"];
-tasks.writeConfig("launchers", [
-    "applications:org.kde.dolphin.desktop",
-    "applications:org.kde.konsole.desktop",
-    "applications:org.mozilla.firefox.desktop",
-    "applications:systemsettings.desktop"
-].join(","));
+// The ZeroOS dock (zeroos-dock.md, OS-228): per-Space pinned apps, the Space's windows and the
+// Ask ZeroAI input, in place of Plasma's task manager.
+dock.addWidget("org.zeroos.dock");

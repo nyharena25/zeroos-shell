@@ -83,6 +83,27 @@ KWin's own snapping and tiling (drag to an edge, Meta+T) stay available. To undo
 move or resize windows as usual; to undo a preset, choose Traditional. Groups are forgotten at
 logout.
 
+## Dock
+
+The row at the bottom of the first display shows what belongs to the Space you are on:
+
+| Space | Pinned applications |
+|---|---|
+| Home | Dolphin, Firefox |
+| Development | VS Code, Konsole, Firefox |
+| Research | Firefox, Konsole, ONLYOFFICE |
+| Creative | Firefox (Artcraft later) |
+| Personal | none: only "Ask ZeroAI privately…" |
+
+After them come the Space's open windows; the active one has a wider accent mark. Click a pinned
+application to start it, a window to raise it, the active window to minimise it. Applications
+that are not installed do not appear.
+
+**Ask ZeroAI…**: type a question and press Enter. The ZeroAI overlay opens with your text filled
+in; nothing is sent until you press Enter there. Escape clears the box. "ZeroAI off": Zero is not
+running. "Could not open ZeroAI": Zero did not answer within 2 seconds; your text is kept, try
+again. The **Today** button and the private input on Personal are not available yet.
+
 ## Spine
 
 | Entry | Opens |
