@@ -74,10 +74,10 @@ desk() {
     org.kde.kglobalaccel.Component.invokeShortcut "string:Switch to Desktop $1"
   sleep 3
 }
-for d in 1 2 3 4 5 1; do
+for d in 1 2 3 4 5 6 1; do
   desk "$d"
   h=$(hiding)
-  want=none; [[ $d == 4 || $d == 5 ]] && want=autohide
+  want=none; [[ $d == 4 || $d == 5 || $d == 6 ]] && want=autohide
   if [[ "$h" == "$want" ]]; then pass "V-SH68: Space $d spine panel hiding=$h"; else fail "V-SH68: Space $d spine panel hiding='$h', expected $want"; fi
   if [[ $d == 4 ]]; then shot spine-hidden; fi
 done

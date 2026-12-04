@@ -10,7 +10,7 @@ as usual and are not repeated here.
 |---|---|
 | Status bar | The floating bar at the top of every display, in three zones: left, the ZeroOS button, ZeroAI pill, Spaces and layout preset; centre, the clock and notification bell; right, the resource chips and theme switcher (tray on the first display only) |
 | Spine | The vertical icon rail on the left of the first display: Home, Spaces, Library, System Monitor, Settings; hidden on the Creative and Personal Spaces |
-| Space | One of five named virtual desktops: Home, Development, Research, Creative, Personal |
+| Space | One of six named virtual desktops: Home, Development, Research, Creative, Personal, Cloud; Meta+1 to Meta+5 and Meta+7 (Meta+6 is ZeroAI) |
 | Pattern | A one-time arrangement of the current Space: Split, Grid, Overlap |
 | Preset | What happens to new windows on a Space: Traditional, Organized, Connected; one per Space |
 | Group | Windows of a Space that raise and minimise together |
@@ -100,6 +100,16 @@ your calendar to the file above), "Calendar file could not be read" (the file is
 a calendar), "Tasks file of another version: shown read only", "Could not save the task" (disk
 full or permissions; nothing was changed). Weather, news and Zero's current task are not there
 yet.
+
+## Home, Personal and Cloud desktops
+
+**Home** shows the ZeroOS card (ask Zero, your open tasks, buttons to the other Spaces) and the
+System Telemetry card. **Personal** shows your apps in a column, your agenda for the week,
+your tasks and your notifications ("+Task" turns one into a task). **Cloud** (Meta+7) is your
+cloud Ubuntu desktop: press **Connect** to open it full screen in KRDC over the tailnet;
+clipboard and file sharing stay off unless you turn them on for that session. Starting or
+stopping the cloud machine goes through Zero, with your approval. The spine and the dock are
+hidden on Creative, Personal and Cloud.
 
 ## Control Center
 

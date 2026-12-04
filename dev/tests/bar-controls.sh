@@ -45,7 +45,7 @@ space_ids() { vdm desktops | sed -n 's/.*string "\(.*\)"/\1/p' | awk 'NR % 2 == 
 mapfile -t ids < <(space_ids)
 created=""
 if [[ ${#ids[@]} -lt 2 ]]; then
-  # The bare smoke session has one Space; the five Spaces belong to zeroos-spaces, not this test.
+  # The bare smoke session has one Space; the six Spaces belong to zeroos-spaces, not this test.
   dbus-send --session --type=method_call --dest=org.kde.KWin /VirtualDesktopManager \
     org.kde.KWin.VirtualDesktopManager.createDesktop uint32:1 string:"Test Space"
   sleep 1

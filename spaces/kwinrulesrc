@@ -1,39 +1,39 @@
-# ZeroOS starting window rules (zeroos-spaces.md, OS-75): each sets only the Space a window opens
-# on (desktopsrule=3, "apply initially"), so the owner can move it afterwards. Installed as
-# /etc/xdg/kwinrulesrc; the owner changes them in System Settings → Window Rules (V-SH41).
-# wmclassmatch: 1 exact, 2 substring. Desktop ids are those of kwinrc.
+# ZeroOS starting window rules (zeroos-spaces.md version 3, OS-75, OS-215, OS-222, OS-226, OS-249):
+# each sets only the Space a window opens on (desktopsrule=3, "apply initially"), so the owner can
+# move it afterwards. Installed as /etc/xdg/kwinrulesrc; the owner changes them in System Settings
+# → Window Rules (V-SH41). wmclassmatch: 1 exact, 2 substring. Desktop ids are those of kwinrc.
+# Kate is not part of ZeroOS (OS-222) and ONLYOFFICE opens on the current Space (OS-215); Artcraft's
+# rule waits for its window class (V-SH70); KRDC's class is the expected one until V-SH99 reads it.
 [General]
 count=4
-rules=zeroos-konsole,zeroos-kate,zeroos-code,zeroos-onlyoffice
+rules=zeroos-konsole,zeroos-code,zeroos-krdc,zeroos-element
 
 [zeroos-konsole]
 Description=ZeroOS: Konsole opens on Development
 wmclass=org.kde.konsole
 wmclassmatch=1
-wmclasscomplete=false
-desktops=5a3f6b10-0000-4000-8000-000000000002
-desktopsrule=3
-
-[zeroos-kate]
-Description=ZeroOS: Kate opens on Development
-wmclass=org.kde.kate
-wmclassmatch=1
-wmclasscomplete=false
 desktops=5a3f6b10-0000-4000-8000-000000000002
 desktopsrule=3
 
 [zeroos-code]
 Description=ZeroOS: VS Code opens on Development
 wmclass=code
-wmclassmatch=1
-wmclasscomplete=false
+wmclassmatch=2
 desktops=5a3f6b10-0000-4000-8000-000000000002
 desktopsrule=3
 
-[zeroos-onlyoffice]
-Description=ZeroOS: ONLYOFFICE opens on Creative
-wmclass=onlyoffice
+[zeroos-krdc]
+Description=ZeroOS: KRDC opens full screen on Cloud
+wmclass=org.kde.krdc
+wmclassmatch=1
+desktops=5a3f6b10-0000-4000-8000-000000000006
+desktopsrule=3
+fullscreen=true
+fullscreenrule=3
+
+[zeroos-element]
+Description=ZeroOS: Element opens on Personal
+wmclass=element
 wmclassmatch=2
-wmclasscomplete=false
-desktops=5a3f6b10-0000-4000-8000-000000000004
+desktops=5a3f6b10-0000-4000-8000-000000000005
 desktopsrule=3

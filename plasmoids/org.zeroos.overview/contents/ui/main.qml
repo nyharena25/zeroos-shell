@@ -29,7 +29,8 @@ PlasmoidItem {
         { caption: i18n("Code and terminals"), privacy: i18n("Standard") },
         { caption: i18n("Sources and notes"), privacy: i18n("Standard") },
         { caption: i18n("Artcraft"), privacy: i18n("Standard") },
-        { caption: i18n("Private desk"), privacy: i18n("Private · blurred here") }
+        { caption: i18n("Private desk"), privacy: i18n("Private · blurred here") },
+        { caption: i18n("Cloud desktop (RDP over the tailnet)"), privacy: i18n("Cloud: clipboard and files off") }
     ]
     /** True while the overview layer is shown. */
     property bool shown: false
@@ -184,7 +185,7 @@ PlasmoidItem {
 
                 RowLayout {
                     Kirigami.Heading { level: 2; text: i18n("Workspaces") }
-                    PC3.Label { text: i18n("· %1 Spaces · Keys Meta+1–%1", spaces.desktopIds.length); opacity: 0.7; Layout.fillWidth: true }
+                    PC3.Label { text: i18n("· %1 Spaces · Keys Meta+1–5, Meta+7", spaces.desktopIds.length); opacity: 0.7; Layout.fillWidth: true }
                     PC3.Button {
                         text: i18n("ZeroAI  Meta+6")
                         icon.name: "zeroai-logo"
@@ -232,7 +233,8 @@ PlasmoidItem {
                                 RowLayout {
                                     PC3.Label { text: (card.index + 1) + " / " + (spaces.desktopNames[card.index] || ""); font.bold: true; Layout.fillWidth: true }
                                     PC3.Label {
-                                        text: card.current ? i18n("Active") : "Meta+" + (card.index + 1)
+                                        // Spaces 1 to 5 use Meta+1 to Meta+5; Cloud uses Meta+7 (Meta+6 is the Zero app, OS-245).
+                                        text: card.current ? i18n("Active") : "Meta+" + (card.index === 5 ? 7 : card.index + 1)
                                         color: card.current ? Kirigami.Theme.highlightColor : Kirigami.Theme.textColor
                                         opacity: card.current ? 1 : 0.6
                                         font: Kirigami.Theme.smallFont

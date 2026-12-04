@@ -47,12 +47,12 @@ PlasmoidItem {
         onCurrentDesktopChanged: root.applyHiding()
     }
 
-    /** True while the current Space is Creative (4) or Personal (5), where the spine hides
-     *  (OS-201, design section 17.2). A function, read at call time: inside
+    /** True while the current Space is Creative (4), Personal (5) or Cloud (6), where the spine
+     *  hides (OS-201, OS-250, design sections 17.2 and 18). A function, read at call time: inside
      *  onCurrentDesktopChanged a property binding would still hold the previous Space. */
     function hiddenHere() {
         const i = desktops.desktopIds.indexOf(desktops.currentDesktop);
-        return i === 3 || i === 4;
+        return i === 3 || i === 4 || i === 5;
     }
     /** The hiding mode last sent, so the same script is not sent twice. */
     property string sentHiding: ""

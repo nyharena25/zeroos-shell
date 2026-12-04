@@ -39,10 +39,11 @@ declare -A want=(
   [3]="org.kde.konsole"
   [4]=""
   [5]=""
+  [6]=""
 )
 konsole >/dev/null 2>&1 &   # the window rule puts it on Development
 sleep 4
-for d in 1 2 3 4 5; do
+for d in 1 2 3 4 5 6; do
   desk "$d"
   line=$(last_line "$d")
   echo "INFO Space $d: $line"

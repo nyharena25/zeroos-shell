@@ -1,0 +1,19 @@
+# ZeroOS shortcuts (zeroos-spaces.md version 3, OS-199, OS-245, OS-249): Meta+1 to Meta+5 and
+# Meta+7 switch Spaces; Meta+6 stays the Zero app. Plasma binds Meta+1..9 to task manager entries by
+# default, so those entries are freed for the Spaces' keys (V-SH69). Installed as
+# /etc/xdg/kglobalshortcutsrc; the owner's own shortcuts win. Format: active,default,friendly name.
+[kwin]
+Switch to Desktop 1=Meta+1,Meta+1,Switch to Desktop 1
+Switch to Desktop 2=Meta+2,Meta+2,Switch to Desktop 2
+Switch to Desktop 3=Meta+3,Meta+3,Switch to Desktop 3
+Switch to Desktop 4=Meta+4,Meta+4,Switch to Desktop 4
+Switch to Desktop 5=Meta+5,Meta+5,Switch to Desktop 5
+Switch to Desktop 6=Meta+7,Meta+7,Switch to Desktop 6
+
+[plasmashell]
+activate task manager entry 1=none,none,Activate Task Manager Entry 1
+activate task manager entry 2=none,none,Activate Task Manager Entry 2
+activate task manager entry 3=none,none,Activate Task Manager Entry 3
+activate task manager entry 4=none,none,Activate Task Manager Entry 4
+activate task manager entry 5=none,none,Activate Task Manager Entry 5
+activate task manager entry 7=none,none,Activate Task Manager Entry 7

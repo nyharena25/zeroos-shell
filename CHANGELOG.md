@@ -18,6 +18,12 @@ moves (docs/dev/README.md, "Release").
   new theme switcher), a temperature chip, the RAM chip in GiB, the Hardware Monitor popover with
   60 s charts kept in memory, and thin separators between groups. The Plasma launcher is replaced
   by the ZeroOS button. The pill always reads "ZeroAI" with a grey or green dot.
+- A sixth Space, **Cloud** (Meta+7; OS-245, OS-249): KRDC full screen with a Connect card; the
+  spine and dock hide there; Meta+1 to Meta+5 and Meta+7 switch Spaces (new
+  `spaces/kglobalshortcutsrc`). Window rules: Kate's removed (OS-222), ONLYOFFICE free (OS-215),
+  KRDC to Cloud and Element to Personal.
+- Space desktops `org.zeroos.spacedesk` (`zeroos-spacedesk.md` v2): Home cards, Personal icons
+  and cards, Cloud Connect card.
 - Workspaces overview `org.zeroos.overview` (`zeroos-overview.md`, OS-231): five Space cards with
   window previews, Personal blurred; Meta+O, the spine's Spaces entry and the Space name open it.
 - Control Center `org.zeroos.controlcenter` (`zeroos-control-center.md` v2, OS-244): quick settings,

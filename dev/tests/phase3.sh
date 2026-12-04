@@ -39,17 +39,18 @@ desktop_names() {
     string:org.kde.KWin.VirtualDesktopManager string:desktops | sed -n 's/.*string "\(.*\)"/\1/p' | awk 'NR % 2 == 0' | paste -sd,
 }
 
-# 1. Spaces from the KWin defaults in spaces/ (V-SH40): five named desktops, nothing written to
+# 1. Spaces from the KWin defaults in spaces/ (V-SH40, V-SH99): six named desktops, nothing written to
 #    the user's kwinrc until the owner changes a desktop (OS-66).
 names=$(desktop_names)
-[[ "$names" == "Home,Development,Research,Creative,Personal" ]] && pass "spaces: $names" || fail "spaces: '$names'"
+[[ "$names" == "Home,Development,Research,Creative,Personal,Cloud" ]] && pass "spaces: $names" || fail "spaces: '$names'"
 if grep -q '^\[Desktops\]' "$XDG_CONFIG_HOME/kwinrc" 2>/dev/null; then
   fail "defaults copied into the user's kwinrc"
 else
   pass "defaults stay system-wide (user kwinrc has no [Desktops])"
 fi
 
-# The rules open Konsole and Kate on Development (V-SH41): work there, so all windows share a Space.
+# Konsole's rule opens it on Development (V-SH41); Kate has no rule (OS-222) and is only a second
+# test window here, so the test works on Development and every window shares that Space.
 shortcut "Switch to Desktop 2"
 
 # 2. Real windows
@@ -61,7 +62,7 @@ start=$(dump start)
 count=$(wc -l <<<"$start")
 [[ "$count" -ge 3 ]] && pass "three windows open ($count)" || fail "windows open: $count"
 if grep -q 'konsole|.*|Development$' <<<"$start" && grep -q 'kate|.*|Development$' <<<"$start"; then
-  pass "rules: Konsole and Kate opened on Development"
+  pass "rules: Konsole on Development by its rule, Kate on the current Space"
 else
   fail "rules: $(cut -d'|' -f3,9 <<<"$start" | paste -sd' ')"
 fi

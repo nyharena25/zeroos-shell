@@ -16,6 +16,7 @@ bin_dir=${BIN_DIR:-$HOME/.local/bin}
 if [[ -n "${XDG_DEFAULTS_DIR:-}" ]]; then
   install -Dm644 "$here/spaces/kwinrc" "$XDG_DEFAULTS_DIR/kwinrc"
   install -Dm644 "$here/spaces/kwinrulesrc" "$XDG_DEFAULTS_DIR/kwinrulesrc"
+  install -Dm644 "$here/spaces/kglobalshortcutsrc" "$XDG_DEFAULTS_DIR/kglobalshortcutsrc"
 fi
 
 # GPU helper (zeroos-status-bar.md): the binary once `just build-helpers` has built it. Its user

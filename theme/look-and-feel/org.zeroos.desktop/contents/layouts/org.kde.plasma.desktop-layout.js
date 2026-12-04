@@ -5,6 +5,12 @@
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = "org.kde.image";
+    // The Space desktops (zeroos-spacedesk.md, OS-232, OS-252) on the first display: left of the
+    // avatar's free right side, below the status bar and right of the spine.
+    if (desktopsArray[j].screen === 0) {
+        var g = screenGeometry(0);
+        desktopsArray[j].addWidget("org.zeroos.spacedesk", 72, 56, Math.min(900, g.width - 144), g.height - 140);
+    }
 }
 
 // Ambient status bar on every display (owner, 2026-11-22: the spine and dock stay on the first).

@@ -46,4 +46,4 @@ activate
 sleep 3
 shot overview-closed
 pkill -x konsole 2>/dev/null
-echo "INFO compare overview-open.png (layer over the display, five cards, Konsole on Development, Personal blurred) and overview-closed.png (desktop) by eye"
+echo "INFO compare overview-open.png (layer over the display, six cards, Konsole on Development, Personal blurred) and overview-closed.png (desktop) by eye"

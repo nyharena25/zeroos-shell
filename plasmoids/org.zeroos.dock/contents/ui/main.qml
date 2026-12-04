@@ -30,7 +30,8 @@ PlasmoidItem {
         [["org.mozilla.firefox.desktop", "firefox.desktop"], ["org.kde.konsole.desktop"],
          ["org.onlyoffice.desktopeditors.desktop", "onlyoffice-desktopeditors.desktop"]],
         [["org.mozilla.firefox.desktop", "firefox.desktop"], ["ai.artcraft.app.desktop", "ArtCraft.desktop"]],
-        []
+        [],
+        []   // Cloud: nothing, not even the input (OS-250)
     ]
     /** Bus name that owns the overlay hand-over (zeroai-session section 18). */
     readonly property string sessionService: "org.zeroos.zeroai.Session1"
@@ -41,6 +42,8 @@ PlasmoidItem {
     readonly property int spaceIndex: spaces.desktopIds.indexOf(spaces.currentDesktop)
     /** True on the Personal Space (index 4). */
     readonly property bool personal: spaceIndex === 4
+    /** True on the Cloud Space (index 5), where the dock shows nothing (OS-250). */
+    readonly property bool cloud: spaceIndex === 5
     /** True while a process owns the session's bus name. */
     readonly property bool sessionPresent: sessionWatcher.registered
     /** Message shown under the input after a failed hand-over, empty otherwise. */
@@ -240,6 +243,7 @@ PlasmoidItem {
 
     preferredRepresentation: fullRepresentation
     fullRepresentation: RowLayout {
+        visible: !root.cloud
         Layout.minimumWidth: implicitWidth
         Layout.preferredWidth: implicitWidth
         spacing: Kirigami.Units.smallSpacing

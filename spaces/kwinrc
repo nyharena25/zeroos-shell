@@ -1,8 +1,9 @@
-# ZeroOS Spaces (zeroos-spaces.md, OS-39, OS-66): five named virtual desktops as KWin defaults.
+# ZeroOS Spaces (zeroos-spaces.md version 3, OS-39, OS-66, OS-245, OS-249): six named virtual
+# desktops as KWin defaults; Cloud is the sixth.
 # Installed as /etc/xdg/kwinrc; the owner's ~/.config/kwinrc wins over every key here. The ids
 # are fixed so the window rules in kwinrulesrc can name a Space; never change them (V-SH40).
 [Desktops]
-Number=5
+Number=6
 Rows=1
 Id_1=5a3f6b10-0000-4000-8000-000000000001
 Name_1=Home
@@ -14,3 +15,5 @@ Id_4=5a3f6b10-0000-4000-8000-000000000004
 Name_4=Creative
 Id_5=5a3f6b10-0000-4000-8000-000000000005
 Name_5=Personal
+Id_6=5a3f6b10-0000-4000-8000-000000000006
+Name_6=Cloud
