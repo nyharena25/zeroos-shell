@@ -91,6 +91,7 @@ Names are fixed English; callers never translate them.
 | `Tasks.available`, `Tasks.readOnly`, `Tasks.error` | bool, bool, string | File read; file of another version or unreadable; last failure |
 | `Tasks.write(list)` | method → bool | Replaces the file atomically; false with `error` set and the old file untouched |
 | `Tasks.reload()`, `Tasks.changed()` | method, signal | Read again; emitted after every read or write and when the file changes |
+| `Health.report`, `Health.available`, `Health.error`, `Health.age` | map, bool, string, int | `/run/zeroos/health.json` as written by zeroos-health, unchanged; seconds since it changed |
 
 ## Files read
 

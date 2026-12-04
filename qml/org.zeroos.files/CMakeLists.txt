@@ -28,6 +28,7 @@ qt_add_qml_module(zeroosfiles
         src/paths.h src/paths.cpp
         src/agenda.h src/agenda.cpp
         src/tasks.h src/tasks.cpp
+        src/health.h src/health.cpp
 )
 target_include_directories(zeroosfiles PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(zeroosfiles PUBLIC Qt6::Core Qt6::Qml PRIVATE KF6::CalendarCore)
@@ -44,3 +45,11 @@ foreach(name tst_agenda tst_tasks)
     target_link_libraries(${name} PRIVATE zeroosfiles Qt6::Test KF6::CalendarCore)
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
+
+# The health test builds its own copy of the Health part with the fixed path pointing into the
+# build folder (zeroos-files.md section 17); the shipped module keeps /run/zeroos/health.json.
+qt_add_executable(tst_health tests/tst_health.cpp src/health.cpp src/paths.cpp)
+target_include_directories(tst_health PRIVATE src)
+target_compile_definitions(tst_health PRIVATE ZEROOS_HEALTH_PATH="${CMAKE_CURRENT_BINARY_DIR}/health-test.json")
+target_link_libraries(tst_health PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+add_test(NAME tst_health COMMAND tst_health)

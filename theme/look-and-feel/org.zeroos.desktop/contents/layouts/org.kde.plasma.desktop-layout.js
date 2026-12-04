@@ -33,10 +33,15 @@ function addStatusBar(screenIndex) {
     if (screenIndex === 0) {
         themes.globalShortcut = "Meta+T";   // OS-199; one instance holds the shortcut
         today.globalShortcut = "Meta+W";    // OS-199
+        // The Control Center (zeroos-control-center.md, OS-244) holds network, audio, battery,
+        // Bluetooth and brightness; the tray keeps the other applications' icons and hides its
+        // own copies of those items and of the bell (Plasma's own setting).
+        bar.addWidget("org.zeroos.controlcenter");
         var tray = bar.addWidget("org.kde.plasma.systemtray");
-        // The bell is in the centre group; keep it out of the tray (Plasma's own setting).
         tray.currentConfigGroup = ["General"];
-        tray.writeConfig("hiddenItems", "org.kde.plasma.notifications");
+        tray.writeConfig("hiddenItems", ["org.kde.plasma.notifications", "org.kde.plasma.networkmanagement",
+            "org.kde.plasma.volume", "org.kde.plasma.battery", "org.kde.plasma.bluetooth",
+            "org.kde.plasma.brightness"].join(","));
     }
 }
 for (var s = 0; s < screenCount; s++) {

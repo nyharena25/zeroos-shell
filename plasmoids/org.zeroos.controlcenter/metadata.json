@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "System Information",
+        "Description": "ZeroOS Control Center: quick settings, ZeroAI core, Shield and accessibility shortcuts",
+        "Icon": "preferences-system",
+        "Id": "org.zeroos.controlcenter",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Control Center",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

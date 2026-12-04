@@ -3,7 +3,7 @@
 A small C++ QML module that gives the Today hub and spacedesk the two files a plain QML plasmoid
 cannot reach: it reads `~/.local/share/zeroos/agenda.ics` and reads and writes
 `~/.local/share/zeroos/tasks.json` atomically. Design: `ZeroOS/docs/os/components/zeroos-files.md`,
-version 1 (OS-235, OS-236, OS-237). Status: aligned. Maintainer: the owner
+version 2 (OS-235 to OS-239, OS-243). Status: aligned. Maintainer: the owner
 ([MAINTAINERS.md](../../MAINTAINERS.md)).
 
 ## Why it exists
@@ -24,7 +24,10 @@ does the work instead (OS-236).
   temporary file in the same folder, renamed on success), mode 0600, folder 0700. Limits: 500
   tasks, 500 characters per text, 1 MB. A file of another version, or not JSON, is shown read
   only and never written.
-- Both watch their file and folder and signal changes. No path comes from QML; no process, no
+- `Health`: `/run/zeroos/health.json`, the report zeroos-health writes, read only and passed to
+  QML unchanged as `report`, with `age` in seconds; files over 256 KiB or not a JSON object are
+  refused. Its unit test (V-SH98) builds its own copy with the path in the build folder.
+- All three watch their file and folder and signal changes. No path comes from QML; no process, no
   network (OS-64). The API and the formats are in [docs/api/README.md](../../docs/api/README.md).
 
 ## Build, test, document

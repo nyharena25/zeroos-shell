@@ -29,4 +29,11 @@ QString agendaPath();
  */
 QString tasksPath();
 
+/**
+ * @brief The health report zeroos-health writes (zeroos-files.md section 17, OS-243).
+ * @return `/run/zeroos/health.json`, or the path the unit test is built with
+ *         (compile definition `ZEROOS_HEALTH_PATH`); QML can never change it.
+ */
+QString healthPath();
+
 } // namespace ZeroosFiles

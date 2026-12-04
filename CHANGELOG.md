@@ -18,6 +18,9 @@ moves (docs/dev/README.md, "Release").
   new theme switcher), a temperature chip, the RAM chip in GiB, the Hardware Monitor popover with
   60 s charts kept in memory, and thin separators between groups. The Plasma launcher is replaced
   by the ZeroOS button. The pill always reads "ZeroAI" with a grey or green dot.
+- Control Center `org.zeroos.controlcenter` (`zeroos-control-center.md` v2, OS-244): quick settings,
+  AI Core (Emergency Stop opens Zero's overlay), Shield from the health report, Access shortcuts.
+- `org.zeroos.files` 1.1: a read-only `Health` part for `/run/zeroos/health.json` (OS-243).
 - Today hub `org.zeroos.today` (`zeroos-today.md`, OS-229) in place of Plasma's clock and bell:
   agenda from `~/.local/share/zeroos/agenda.ics`, tasks in `~/.local/share/zeroos/tasks.json`,
   notifications and the playing music; Meta+W and the dock's Today button open it.

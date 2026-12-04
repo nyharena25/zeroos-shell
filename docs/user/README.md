@@ -99,6 +99,16 @@ a calendar), "Tasks file of another version: shown read only", "Could not save t
 full or permissions; nothing was changed). Weather, news and Zero's current task are not there
 yet.
 
+## Control Center
+
+Click the network and battery icons at the right of the status bar. Inside: battery and power
+draw; Screenshot, Settings, Lock and Power; volume and brightness; tiles for Wi-Fi, Bluetooth,
+tailnet (shows only whether Tailscale is connected), power mode (Quiet, Balanced, Performance),
+Face Guard (not available yet), night light, Do Not Disturb and airplane mode. At the bottom:
+**AI Core** (Zero's status; Emergency Stop asks once and opens Zero's window, where you stop it),
+**Shield** (health figures; "unknown" when the system has not reported them) and **Access**
+(opens the System Settings pages for text size, colours and animations).
+
 ## Dock
 
 The row at the bottom of the first display shows what belongs to the Space you are on:

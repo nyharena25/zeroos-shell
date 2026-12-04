@@ -20,4 +20,13 @@ QString tasksPath()
     return dataDir() + QStringLiteral("/tasks.json");
 }
 
+#ifndef ZEROOS_HEALTH_PATH
+#define ZEROOS_HEALTH_PATH "/run/zeroos/health.json"
+#endif
+
+QString healthPath()
+{
+    return QStringLiteral(ZEROOS_HEALTH_PATH);
+}
+
 } // namespace ZeroosFiles
