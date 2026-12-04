@@ -60,6 +60,22 @@ else
   echo "note: zeroos-krunner-zeroai not built (just build-helpers); KRunner has no ZeroAI runner" >&2
 fi
 
+# Compiled QML modules (zeroos-files.md, OS-237), once `just qml-modules` has built them. They go
+# to QML_INSTALL_DIR (the image passes its system QML folder; the nested sessions a folder they
+# put on QML_IMPORT_PATH); without it they are not installed.
+for module in "$here"/build/qml/*/qml/org/zeroos/*/; do
+  [[ -d "$module" && -n "${QML_INSTALL_DIR:-}" ]] || continue
+  dest="$QML_INSTALL_DIR/org/zeroos/$(basename "$module")"
+  mkdir -p "$dest"
+  install -m644 "$module/qmldir" "$module"/*.qmltypes "$dest/"
+  install -m755 "$module"/*.so "$dest/"
+done
+if [[ -z "${QML_INSTALL_DIR:-}" ]]; then
+  echo "note: QML_INSTALL_DIR not set; compiled QML modules (Today hub files) not installed" >&2
+elif ! compgen -G "$here/build/qml/*/qml/org/zeroos/*/qmldir" >/dev/null; then
+  echo "note: compiled QML modules not built (just qml-modules); the Today hub shows no tasks or agenda" >&2
+fi
+
 wallpaper="$here/theme/wallpapers/ZeroOS/contents/images/2560x1440.png"
 [[ -f "$wallpaper" ]] || python3 -I "$here/tools/make-wallpaper.py" "$wallpaper"
 

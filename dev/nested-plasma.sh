@@ -36,7 +36,9 @@ export XDG_CONFIG_DIRS="$XDG_CONFIG_HOME/kdedefaults:$xdg_defaults:${XDG_CONFIG_
 export QT_QPA_PLATFORMTHEME=kde   # as startplasma does, so applications follow the colour scheme
 export PATH="$nested/bin:$PATH"
 
-BIN_DIR="$nested/bin" XDG_DEFAULTS_DIR="$xdg_defaults" "$here/install.sh" "$XDG_DATA_HOME" >/dev/null
+# Compiled QML modules go to a folder on QML_IMPORT_PATH, which plasmashell reads.
+export QML_IMPORT_PATH="$nested/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+QML_INSTALL_DIR="$nested/qml" BIN_DIR="$nested/bin" XDG_DEFAULTS_DIR="$xdg_defaults" "$here/install.sh" "$XDG_DATA_HOME" >/dev/null
 
 marker="$XDG_CONFIG_HOME/zeroos-nested-layout-applied"
 first=false

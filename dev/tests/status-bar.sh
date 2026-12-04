@@ -33,7 +33,7 @@ done
 # Order of the first display's status bar.
 order=$(script "var p=$bar; print(p.widgets().map(function(w){var r=\"\"; if(w.type==\"org.zeroos.spaces\"){w.currentConfigGroup=[\"General\"]; r=\":\"+w.readConfig(\"role\",\"spaces\")} return w.type+r}).join(\" \"))")
 echo "INFO top bar: $order"
-expected="org.zeroos.spaces:brand org.zeroos.zeroai org.zeroos.spaces:spaces org.zeroos.layoutengine org.kde.plasma.panelspacer org.kde.plasma.digitalclock org.kde.plasma.notifications org.kde.plasma.panelspacer org.zeroos.resources org.zeroos.themeswitch org.kde.plasma.systemtray"
+expected="org.zeroos.spaces:brand org.zeroos.zeroai org.zeroos.spaces:spaces org.zeroos.layoutengine org.kde.plasma.panelspacer org.zeroos.today org.kde.plasma.panelspacer org.zeroos.resources org.zeroos.themeswitch org.kde.plasma.systemtray"
 if [[ "$order" == "$expected" ]]; then pass "three zones in the designed order"; else fail "bar order differs: expected $expected"; fi
 
 # One bell: the tray hides its own notifications item.

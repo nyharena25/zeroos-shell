@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings of org.zeroos.today (zeroos-today.md section 4). -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Popup width in pixels; the S, M and L buttons set 400, 720 and 1100. Values below 340
+         are raised to 340 by the popup's minimum width. -->
+    <entry name="width" type="Int">
+      <default>720</default>
+      <min>340</min>
+      <max>4000</max>
+    </entry>
+  </group>
+</kcfg>

@@ -68,6 +68,9 @@ the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds 
 | `gpu-chip` | `TESTS=gpu-chip dev/smoke.sh` | Resources plasmoid loads; helper publishes `State`; screenshots |
 | `spine` | `TESTS=spine dev/smoke.sh` | V-SH17, V-SH22, five entries with the System Monitor and Library routes (V-SH67), hiding on Spaces 4 and 5 (V-SH68) |
 | `bar-controls` | `TESTS=bar-controls dev/smoke.sh` | Spaces and layout plasmoids load; V-SH17; Space switch; V-SH55 read side |
+| `today` | `TESTS=today dev/smoke.sh` (after `just qml-modules`) | Today and `org.zeroos.files` load, V-SH17, Today in the bar with Meta+W, popup opened through "activate widget" with fixture agenda, tasks and a notification; screenshots |
+| `qml-modules` | `just qml-modules` | CMake build of `qml/*` with warnings as errors, then their QtTest unit tests (V-SH93, V-SH94) |
+| `qml-doc` | `just qml-doc` | Doxygen gate of `qml/*`: every public item documented, warnings fail |
 | `dock` | `TESTS=dock dev/smoke.sh` | Dock loads, V-SH17, each Space's pinned list (V-SH74), windows only of the current Space (V-SH73 window part), input on with a stand-in session; screenshots |
 | `status-bar` | `TESTS=status-bar dev/smoke.sh` | Status bar version 2: four plasmoids load, V-SH17, three zones in order, one bell, Hardware Monitor opens and writes no file (V-SH66 file part); screenshots |
 | `theme` | `TESTS=theme dev/smoke.sh` | Panel thicknesses (V-SH62), Aurorae frames per theme (V-SH61), a screenshot of each theme |

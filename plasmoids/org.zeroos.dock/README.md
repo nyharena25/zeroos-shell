@@ -3,7 +3,7 @@
 The bottom row of the first display: the Today button, the current Space's pinned applications,
 the current Space's open windows, and the Ask ZeroAI input. Design:
 `ZeroOS/docs/os/components/zeroos-dock.md`, version 1 (OS-42, OS-202, OS-203, OS-204, OS-228).
-Status: aligned, with the Today hub and the private Personal input still waiting (below).
+Status: aligned, with the private Personal input still waiting (below).
 Maintainer: the owner ([MAINTAINERS.md](../../MAINTAINERS.md)).
 
 ## Behaviour
@@ -13,7 +13,7 @@ Maintainer: the owner ([MAINTAINERS.md](../../MAINTAINERS.md)).
 | 1 Home | Dolphin; Firefox | Ask ZeroAI… |
 | 2 Development | VS Code (`code`, `com.visualstudio.code`); Konsole; Firefox | Ask ZeroAI… |
 | 3 Research | Firefox; Konsole; ONLYOFFICE (`org.onlyoffice.desktopeditors`, `onlyoffice-desktopeditors`) | Ask ZeroAI… |
-| 4 Creative | Firefox (Artcraft joins once its desktop file is known, V-SH70) | Ask ZeroAI… |
+| 4 Creative | Firefox; Artcraft (`ai.artcraft.app`, `ArtCraft`: the likely Flatpak and RPM desktop names of storytold/artcraft, to confirm on an installed copy, V-SH70) | Ask ZeroAI… |
 | 5 Personal | none: only the input, centred | Ask ZeroAI privately… (not available yet) |
 
 Firefox is `org.mozilla.firefox` (the image's Flatpak, OS-161) or `firefox`. A slot whose
@@ -29,9 +29,10 @@ input then empties. Escape empties it. Without Zero's session it reads "ZeroAI o
 If the session gives no answer within 2 s, or an error, the text stays and "Could not open
 ZeroAI" shows under it.
 
-Waiting: the **Today** button is greyed out ("Today hub: not installed yet") until `zeroos-today`
-is built; the **Personal** input stays off until `zeroai-session`'s `Ask` takes an incognito
-argument (OS-204, a revision of the agent layer).
+The **Today** button opens or closes the Today hub of the first display's status bar: one fixed,
+read-only script asks Plasma for the hub's applet id, then Plasma's own "activate widget"
+shortcut toggles it, as Meta+W does. Waiting: the **Personal** input stays off until
+`zeroai-session`'s `Ask` takes an incognito argument (OS-204, a revision of the agent layer).
 
 ## How
 

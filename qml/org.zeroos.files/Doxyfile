@@ -1,0 +1,22 @@
+# Documentation gate of org.zeroos.files (AGENTS.md section 11.2): every public class, property,
+# method and signal has a Doxygen comment with its parameters, and any warning fails.
+PROJECT_NAME           = "org.zeroos.files"
+INPUT                  = src
+FILE_PATTERNS          = *.h
+RECURSIVE              = NO
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+HIDE_UNDOC_MEMBERS     = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = FAIL_ON_WARNINGS
+QUIET                  = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_XML           = YES
+OUTPUT_DIRECTORY       = ../../build/qml/org.zeroos.files-doxygen
+MACRO_EXPANSION        = YES
+PREDEFINED             = Q_OBJECT= QML_ELEMENT= QML_SINGLETON= Q_INVOKABLE= Q_SIGNALS=signals Q_EMIT=

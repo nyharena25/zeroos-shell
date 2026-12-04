@@ -26,7 +26,9 @@ mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME"
 # An empty Desktop folder, so the host's desktop icons stay out of the test.
 printf 'XDG_DESKTOP_DIR="%s"\n' "$nested/smoke-desktop" >"$XDG_CONFIG_HOME/user-dirs.dirs"
 export PATH="$nested/smoke-bin:$PATH"
-BIN_DIR="$nested/smoke-bin" XDG_DEFAULTS_DIR="$xdg_defaults" "$here/install.sh" "$XDG_DATA_HOME" >/dev/null
+# Compiled QML modules go to a folder on QML_IMPORT_PATH, which plasmashell reads.
+export QML_IMPORT_PATH="$nested/smoke-qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+QML_INSTALL_DIR="$nested/smoke-qml" BIN_DIR="$nested/smoke-bin" XDG_DEFAULTS_DIR="$xdg_defaults" "$here/install.sh" "$XDG_DATA_HOME" >/dev/null
 # Colours, Plasma style, icons and decoration before KWin and Plasma start; the layout needs a
 # running plasmashell and is applied inside the session.
 plasma-apply-lookandfeel --apply org.zeroos.desktop >"$out/lookandfeel.log" 2>&1 || true

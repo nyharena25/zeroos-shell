@@ -18,6 +18,12 @@ moves (docs/dev/README.md, "Release").
   new theme switcher), a temperature chip, the RAM chip in GiB, the Hardware Monitor popover with
   60 s charts kept in memory, and thin separators between groups. The Plasma launcher is replaced
   by the ZeroOS button. The pill always reads "ZeroAI" with a grey or green dot.
+- Today hub `org.zeroos.today` (`zeroos-today.md`, OS-229) in place of Plasma's clock and bell:
+  agenda from `~/.local/share/zeroos/agenda.ics`, tasks in `~/.local/share/zeroos/tasks.json`,
+  notifications and the playing music; Meta+W and the dock's Today button open it.
+- `org.zeroos.files` (`zeroos-files.md`, OS-237), a C++ QML module that reads the agenda file
+  (KCalendarCore) and writes the tasks file atomically, with unit tests and a Doxygen gate
+  (`just qml-modules`, `just qml-doc`). The `zeroos-dev` box needs `kf6-kcalendarcore-devel`.
 - `org.zeroos.dock` (`zeroos-dock.md`, OS-228) replaces Plasma's task manager: the current Space's
   pinned applications and windows, and the Ask ZeroAI input, which opens the overlay with the text
   filled in. The Today button and the private input on Personal wait for their parts.

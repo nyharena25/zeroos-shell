@@ -70,6 +70,28 @@ Names are fixed English; callers never translate them.
 | `/etc/xdg/kwinrulesrc` | KWin window rules | `[General] count`, `rules`; per rule `wmclass`, `wmclassmatch`, `desktops` (desktop id), `desktopsrule=3` | Four starting rules | A rule that matches no window does nothing |
 | `share/krunner/dbusplugins/org.zeroos.zeroai-runner.desktop` | KRunner plugin | `X-Plasma-API=DBus`, `X-Plasma-DBusRunner-Service=org.zeroos.ZeroAIRunner`, `X-Plasma-DBusRunner-Path=/runner`, `X-Plasma-Request-Actions-Once=true`, `X-KDE-PluginInfo-EnabledByDefault=true` | — | KRunner skips the runner |
 
+## Files of the Today hub (`org.zeroos.files`)
+
+| Path | Format | Who writes | Limits | Invalid or missing |
+|---|---|---|---|---|
+| `$XDG_DATA_HOME/zeroos/agenda.ics` | iCalendar (RFC 5545), read only | The owner's calendar application or MemryNote, by export (OS-235) | 2 MB; 200 occurrences per day returned | Missing: "No calendar"; too large or not iCalendar: `Agenda.available` false and `Agenda.error` set |
+| `$XDG_DATA_HOME/zeroos/tasks.json` | UTF-8 JSON `{"version":1,"tasks":[{"id":string,"text":string,"done":bool,"created":ISO 8601 string}]}`, mode 0600, folder 0700 | `org.zeroos.files` only, as a whole file through a temporary file and rename | 500 tasks, 500 characters per text, 1 MB | Another version, not JSON or too large: shown read only, never written |
+
+## QML module `org.zeroos.files` 1.0
+
+`import org.zeroos.files`. Two singletons, documented with Doxygen in
+`qml/org.zeroos.files/src/` (gate: `just qml-doc`). No path is taken from QML.
+
+| Item | Type | Meaning |
+|---|---|---|
+| `Agenda.eventsOn(date)` | method → list | Occurrences overlapping that local day, sorted by start: maps with `uid`, `title`, `location`, `allDay`, `start`, `end` |
+| `Agenda.available`, `Agenda.error` | bool, string | Result of the last `eventsOn` |
+| `Agenda.changed()`, `Agenda.statusChanged()` | signals | The file changed (call `eventsOn` again); the last call's status changed |
+| `Tasks.tasks` | list | The last reading: maps with `id`, `text`, `done`, `created` |
+| `Tasks.available`, `Tasks.readOnly`, `Tasks.error` | bool, bool, string | File read; file of another version or unreadable; last failure |
+| `Tasks.write(list)` | method → bool | Replaces the file atomically; false with `error` set and the old file untouched |
+| `Tasks.reload()`, `Tasks.changed()` | method, signal | Read again; emitted after every read or write and when the file changes |
+
 ## Files read
 
 `/sys/bus/pci/devices/*/vendor`, `class`, `power/runtime_status` (GPU helper, read-only); NVML

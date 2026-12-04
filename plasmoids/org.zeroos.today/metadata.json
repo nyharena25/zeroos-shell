@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "Date and Time",
+        "Description": "ZeroOS Today hub: the clock and bell in the bar; agenda, tasks, notifications and music in the popup",
+        "Icon": "view-calendar-day",
+        "Id": "org.zeroos.today",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Today",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

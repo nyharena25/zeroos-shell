@@ -9,7 +9,7 @@ for (var j = 0; j < desktopsArray.length; j++) {
 
 // Ambient status bar on every display (owner, 2026-11-22: the spine and dock stay on the first).
 // Three zones (zeroos-status-bar.md version 2, section 17.1, OS-224): left, the ZeroOS button,
-// the ZeroAI pill, the Spaces and the layout preset; centre, the clock and the notification bell;
+// the ZeroAI pill, the Spaces and the layout preset; centre, the Today hub (clock and bell);
 // right, the resource chips, the theme switcher and, on the first display only, the system tray,
 // so tray icons are not duplicated. The two flexible spacers keep the centre group in the middle.
 function addStatusBar(screenIndex) {
@@ -25,13 +25,14 @@ function addStatusBar(screenIndex) {
     bar.addWidget("org.zeroos.spaces");
     bar.addWidget("org.zeroos.layoutengine");
     bar.addWidget("org.kde.plasma.panelspacer");
-    bar.addWidget("org.kde.plasma.digitalclock");
-    bar.addWidget("org.kde.plasma.notifications");
+    // The Today hub is the clock and the bell (zeroos-today.md, OS-229; V-SH65 second option).
+    var today = bar.addWidget("org.zeroos.today");
     bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.zeroos.resources");
     var themes = bar.addWidget("org.zeroos.themeswitch");
     if (screenIndex === 0) {
         themes.globalShortcut = "Meta+T";   // OS-199; one instance holds the shortcut
+        today.globalShortcut = "Meta+W";    // OS-199
         var tray = bar.addWidget("org.kde.plasma.systemtray");
         // The bell is in the centre group; keep it out of the tray (Plasma's own setting).
         tray.currentConfigGroup = ["General"];

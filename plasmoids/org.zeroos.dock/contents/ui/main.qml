@@ -19,7 +19,8 @@ PlasmoidItem {
 
     /** Pinned applications per Space index (design section 1). Each slot lists desktop file IDs
      *  in order of preference; the first one installed is used, a slot with none installed is
-     *  left out. Artcraft joins Creative once its desktop file is known (V-SH70). As in Plasma's
+     *  left out. Artcraft (storytold/artcraft, Tauri identifier ai.artcraft.app) is pinned under its
+     *  likely Flatpak and RPM desktop names until an installed copy confirms them (V-SH70). As in Plasma's
      *  task manager, a pinned application with a window on the Space shows in the windows group
      *  instead. */
     readonly property var pinTable: [
@@ -28,7 +29,7 @@ PlasmoidItem {
          ["org.mozilla.firefox.desktop", "firefox.desktop"]],
         [["org.mozilla.firefox.desktop", "firefox.desktop"], ["org.kde.konsole.desktop"],
          ["org.onlyoffice.desktopeditors.desktop", "onlyoffice-desktopeditors.desktop"]],
-        [["org.mozilla.firefox.desktop", "firefox.desktop"]],
+        [["org.mozilla.firefox.desktop", "firefox.desktop"], ["ai.artcraft.app.desktop", "ArtCraft.desktop"]],
         []
     ]
     /** Bus name that owns the overlay hand-over (zeroai-session section 18). */
@@ -94,6 +95,30 @@ PlasmoidItem {
         console.log("zeroos-dock: space " + (index + 1) + " pinned "
                     + pins.map(r => tasks.data(tasks.makeModelIndex(r), TaskManager.AbstractTasksModel.AppId)).join(",")
                     + " windows " + wins.length);
+    }
+
+    /** Opens or closes the Today hub of the first display's status bar: one fixed, read-only
+     *  script asks Plasma for the hub's applet id, then Plasma's own "activate widget" shortcut
+     *  toggles it, as Meta+W does (zeroos-dock.md section 2). */
+    function toggleToday() {
+        const script = 'var p=panels().filter(function(p){return p.location=="top"&&p.screen==0})[0];'
+                     + 'var w=p?p.widgets("org.zeroos.today")[0]:null; print(w?w.id:"")';
+        DBus.SessionBus.asyncCall({ service: "org.kde.plasmashell", path: "/PlasmaShell",
+                                    iface: "org.kde.PlasmaShell", member: "evaluateScript",
+                                    arguments: [script] }, function(reply) {
+            const id = String(reply && reply.value !== undefined ? reply.value : reply).trim();
+            if (id.length === 0) {
+                console.warn("dock: no Today hub in the status bar");
+                return;
+            }
+            DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/plasmashell",
+                                        iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+                                        arguments: ["activate widget " + id] }, function() {}, function(r) {
+                console.warn("dock: Today shortcut failed: " + (r.error ? r.error.message : r));
+            });
+        }, function(reply) {
+            console.warn("dock: Today lookup failed: " + (reply.error ? reply.error.message : reply));
+        });
     }
 
     /** Sends the input's text to the overlay through Ask; clears the input on success, keeps it
@@ -225,11 +250,9 @@ PlasmoidItem {
             text: i18n("Today")
             display: PC3.AbstractButton.TextBesideIcon
             Layout.minimumWidth: implicitWidth
-            // The Today hub (zeroos-today) is not built yet; the button says so instead of opening
-            // something else.
-            enabled: false
-            PC3.ToolTip.text: i18n("Today hub: not installed yet")
+            PC3.ToolTip.text: i18n("Today (Meta+W)")
             PC3.ToolTip.visible: hovered
+            onClicked: root.toggleToday()
         }
         Separator { visible: !root.personal && root.pinnedRows.length > 0 }
         Repeater {

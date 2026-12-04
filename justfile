@@ -6,13 +6,23 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 base := env("BASE", "origin/main")
 
 # Run every check, in order; stops at the first failure.
-check: metadata qml shellcheck helpers diff-check files secrets
+check: metadata qml shellcheck helpers qml-modules qml-doc diff-check files secrets
 
 # Rust services under helpers/ and krunner/ (OS-64, OS-68), with the rustup toolchain in
 # ~/.cargo/bin: rustfmt, clippy with warnings as errors, tests, the documentation gate
 # (missing_docs denied, rustdoc warnings fail) and cargo-deny licences.
 helpers:
     export PATH="$HOME/.cargo/bin:$PATH"; for d in helpers/*/ krunner/; do echo "== $d"; (cd "$d" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked && RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked && cargo deny check licenses); done
+
+# Compiled QML modules under qml/ (zeroos-files.md, OS-237): CMake build with warnings as errors,
+# then their QtTest unit tests. Output in build/qml/<module>/; install.sh installs from there.
+qml-modules:
+    for d in qml/*/; do n=$(basename "$d"); echo "== $n"; cmake -S "$d" -B "build/qml/$n" -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build "build/qml/$n" -j"$(nproc)" && (cd "build/qml/$n" && ctest --output-on-failure); done
+
+# Documentation gate of the compiled QML modules: Doxygen with every warning as an error
+# (AGENTS.md section 11.2).
+qml-doc:
+    for d in qml/*/; do echo "== $(basename "$d")"; (cd "$d" && doxygen Doxyfile); done
 
 # Release build of every helper, for install.sh (the image builds them the same way).
 build-helpers:

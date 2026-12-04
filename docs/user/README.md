@@ -60,8 +60,9 @@ the name for the Workspaces overview (KWin's Overview until the ZeroOS overview 
 
 - **ZeroOS** (left end): goes to Home. Apps start from the dock, KRunner (Alt+Space) or the
   overview; the bar has no application menu.
-- **Clock and bell** (centre): the calendar and your notifications, as in Plasma. The Today hub
-  will open from the clock once it is installed.
+- **Clock and bell** (centre): click, press Meta+W or use the dock's Today button to open the
+  **Today hub**: today's agenda, your tasks, your notifications and the music playing. An accent
+  dot on the bell means unread notifications.
 - **Theme switcher** (right): the current theme's swatch and name. Click it or press Meta+T to open
   System Settings on the Global Theme page and pick another; Plasma does not let the bar switch
   themes by itself (V-SH60).
@@ -83,6 +84,21 @@ KWin's own snapping and tiling (drag to an edge, Meta+T) stay available. To undo
 move or resize windows as usual; to undo a preset, choose Traditional. Groups are forgotten at
 logout.
 
+## Today hub
+
+| Card | Shows | Where it comes from |
+|---|---|---|
+| Agenda | Today's events; the next one in bold | `~/.local/share/zeroos/agenda.ics`: export your calendar (or MemryNote) to this file |
+| Tasks | Your tasks; tick, or type and press Enter to add | `~/.local/share/zeroos/tasks.json`, shared with the Personal Space |
+| Notifications | Recent notifications; × dismisses one, Clear removes the old ones | Plasma |
+| Playing Music | The playing track with previous, play/pause, next | Any music player (MPRIS) |
+
+S, M and L set the width; you can also drag the popup's edge. Messages: "No calendar" (export
+your calendar to the file above), "Calendar file could not be read" (the file is over 2 MB or not
+a calendar), "Tasks file of another version: shown read only", "Could not save the task" (disk
+full or permissions; nothing was changed). Weather, news and Zero's current task are not there
+yet.
+
 ## Dock
 
 The row at the bottom of the first display shows what belongs to the Space you are on:
@@ -102,7 +118,8 @@ that are not installed do not appear.
 **Ask ZeroAI…**: type a question and press Enter. The ZeroAI overlay opens with your text filled
 in; nothing is sent until you press Enter there. Escape clears the box. "ZeroAI off": Zero is not
 running. "Could not open ZeroAI": Zero did not answer within 2 seconds; your text is kept, try
-again. The **Today** button and the private input on Personal are not available yet.
+again. The **Today** button opens the Today hub. The private input on Personal is not available
+yet.
 
 ## Spine
 
