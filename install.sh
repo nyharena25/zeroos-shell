@@ -92,6 +92,34 @@ for scheme in "$here"/theme/color-schemes/*.colors; do
 done
 install -Dm644 "$here/theme/icons/zeroos-logo.svg" "$data/icons/hicolor/scalable/apps/zeroos-logo.svg"
 install -Dm644 "$here/theme/icons/zeroai-logo.svg" "$data/icons/hicolor/scalable/apps/zeroai-logo.svg"
+install -Dm644 "$here/theme/icons/zeroai-logo.svg" "$data/icons/hicolor/scalable/apps/org.zeroos.zeroai.svg"
+
+# ZeroAI application (ZeroAI-app sibling checkout): install the binary and desktop entry when
+# built, so the top-bar pill, the dock and the Home card start it through KIO, never a shell.
+# It is a resident surface under the status bar (AG-293): the first launch shows it, a second
+# launch shows or hides it. --windowed is for development only and is not used here.
+zeroai_bin=""
+for candidate in "${ZEROAI_APP_BIN:-}" \
+  "$here/../ZeroAI-app/target/release/zeroai-app" \
+  "$here/../ZeroAI-app/target/debug/zeroai-app"; do
+  if [[ -n "$candidate" && -x "$candidate" ]]; then
+    zeroai_bin="$candidate"
+    break
+  fi
+done
+if [[ -n "$zeroai_bin" ]]; then
+  if [[ ! -x "$bin_dir/zeroai-app" || "$zeroai_bin" -nt "$bin_dir/zeroai-app" ]]; then
+    install -Dm755 "$zeroai_bin" "$bin_dir/zeroai-app"
+  fi
+fi
+zeroai_desktop_src="$here/../ZeroAI-app/packaging/desktop/org.zeroos.zeroai.app.desktop"
+if [[ -f "$zeroai_desktop_src" && -x "$bin_dir/zeroai-app" ]]; then
+  mkdir -p "$data/applications"
+  sed -e "s#^Exec=.*#Exec=$bin_dir/zeroai-app#" \
+      -e "s#^Icon=.*#Icon=zeroai-logo#" \
+      "$zeroai_desktop_src" >"$data/applications/org.zeroos.zeroai.app.desktop"
+  chmod 644 "$data/applications/org.zeroos.zeroai.app.desktop"
+fi
 
 # Replace one ZeroOS package folder; refuses any destination that is not a ZeroOS package.
 copy_tree() {
