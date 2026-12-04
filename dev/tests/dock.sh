@@ -29,15 +29,15 @@ else
   pass "V-SH17: no command engine or shell in the dock"
 fi
 
-# Pinned lists of the design, with the applications installed in the zeroos-dev box: only
-# Dolphin and Konsole (Firefox, VS Code and ONLYOFFICE are not installed there, so their slots
-# are left out, as designed). Konsole runs on Development during the test, so there it moves
-# from the pinned group to the windows group.
+# Pinned slots of the owner's design (section 6, OS-254) with the applications installed in the
+# zeroos-dev box (Dolphin and Konsole only): every slot shows, an application that is not installed
+# as "missing:<first word of its label>", and Home's Home button as "home". Konsole runs on
+# Development during the test, so there it moves from the pinned group to the windows group.
 declare -A want=(
-  [1]="org.kde.dolphin"
-  [2]=""
-  [3]="org.kde.konsole"
-  [4]=""
+  [1]="home,org.kde.dolphin,missing:Browser"
+  [2]="missing:VS,missing:Browser"
+  [3]="missing:Browser,org.kde.konsole,missing:ONLYOFFICE"
+  [4]="missing:Browser,missing:Artcraft"
   [5]=""
   [6]=""
 )
@@ -67,4 +67,4 @@ sleep 3
 shot dock-session
 kill "$stub" 2>/dev/null
 pkill -x konsole 2>/dev/null
-echo "INFO compare dock-space1.png ('ZeroAI off') and dock-session.png ('Ask ZeroAI…') by eye"
+echo "INFO check dock-space1.png by eye: Today, Home (marked), Dolphin, dimmed Browser, 'Ask ZeroAI…' even with ZeroAI not running"

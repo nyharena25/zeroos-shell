@@ -68,13 +68,13 @@ the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds 
 | `gpu-chip` | `TESTS=gpu-chip dev/smoke.sh` | Resources plasmoid loads; helper publishes `State`; screenshots |
 | `spine` | `TESTS=spine dev/smoke.sh` | V-SH17, V-SH22, five entries with the System Monitor and Library routes (V-SH67), hiding on Spaces 4 and 5 (V-SH68) |
 | `bar-controls` | `TESTS=bar-controls dev/smoke.sh` | Spaces and layout plasmoids load; V-SH17; Space switch; V-SH55 read side |
-| `spacedesk` | `TESTS=spacedesk dev/smoke.sh` | Spacedesk loads, V-SH17, six Spaces, what each Space shows (V-SH90); screenshots |
+| `spacedesk` | `TESTS=spacedesk dev/smoke.sh` | Spacedesk loads, V-SH17, six Spaces, what each Space shows (V-SH90), Home version 3: Zero's body (V-SH105), saved position (V-SH103), spotlight (V-SH104); screenshots. Zero's 3D body needs `qt6-qtquick3d-devel` (balsam) in the box and the owner's `zeroai.vrm` |
 | `overview` | `TESTS=overview dev/smoke.sh` | Overview loads, V-SH17, Meta+O in the bar, opens over the display and closes through "activate widget" with Konsole on Development; screenshots |
 | `controlcenter` | `TESTS=controlcenter dev/smoke.sh` | Control Center and its Plasma modules load, V-SH17, tray hidden items, plasmoid in the bar, popup screenshot; presses no tile |
 | `today` | `TESTS=today dev/smoke.sh` (after `just qml-modules`) | Today and `org.zeroos.files` load, V-SH17, Today in the bar with Meta+W, popup opened through "activate widget" with fixture agenda, tasks and a notification; screenshots |
 | `qml-modules` | `just qml-modules` | CMake build of `qml/*` with warnings as errors, then their QtTest unit tests (V-SH93, V-SH94) |
 | `qml-doc` | `just qml-doc` | Doxygen gate of `qml/*`: every public item documented, warnings fail |
-| `dock` | `TESTS=dock dev/smoke.sh` | Dock loads, V-SH17, each Space's pinned list (V-SH74), windows only of the current Space (V-SH73 window part), input on with a stand-in session; screenshots |
+| `dock` | `TESTS=dock dev/smoke.sh` | Dock loads, V-SH17, each Space's slots with missing applications dimmed and Home's Home button (V-SH74, OS-254), windows only of the current Space (V-SH73 window part); screenshots |
 | `status-bar` | `TESTS=status-bar dev/smoke.sh` | Status bar version 2: four plasmoids load, V-SH17, three zones in order, one bell, Hardware Monitor opens and writes no file (V-SH66 file part); screenshots |
 | `theme` | `TESTS=theme dev/smoke.sh` | Panel thicknesses (V-SH62), Aurorae frames per theme (V-SH61), a screenshot of each theme |
 | `desktop-probes` | `TESTS=desktop-probes dev/smoke.sh` | Plasma feasibility probes V-SH60, V-SH68, V-SH73, V-SH88, V-SH90 |

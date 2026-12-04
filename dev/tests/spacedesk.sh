@@ -1,9 +1,11 @@
 # shellcheck shell=bash disable=SC2154  # run by dev/smoke.sh with bash; $out is exported there
-# Space desktops (ZeroOS zeroos-spacedesk.md v2, OS-232, OS-252): the widget sits on the first
+# Space desktops (ZeroOS zeroos-spacedesk.md v3, OS-232, OS-252, OS-255): the widget sits on the first
 # display's desktop, loads without QML errors, has no command engine (V-SH17), and shows Home's
 # cards on Space 1, the Personal icons and cards on Space 5, the Cloud Connect card on Space 6 and
 # nothing on Spaces 2 to 4 (V-SH90, from its own log lines); six desktops exist (V-SH99 part).
-# Screenshots: spacedesk-space<N>.png. Run: TESTS=spacedesk dev/smoke.sh
+# Home version 3: Zero's body (3D when the converted model is installed, V-SH105), a saved widget
+# position drawn in place (V-SH103), and the spotlight set through evaluateScript (V-SH104).
+# Screenshots: spacedesk-space<N>.png, home-moved.png, home-spotlight.png. Run: TESTS=spacedesk dev/smoke.sh
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 pass() { echo "PASS $*"; }
@@ -33,3 +35,33 @@ for d in 2 3 4 5 6 1; do
   if [[ "$got" == "${want[$d]}" ]]; then pass "V-SH90: Space $d shows $got"; else fail "V-SH90: Space $d shows '$got', expected ${want[$d]}"; fi
   spectacle --background --nonotify --fullscreen --output "$out/spacedesk-space$d.png" >/dev/null 2>&1 || true
 done
+
+# ---- Home version 3 (section 18) ----
+script() {
+  dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
+    org.kde.PlasmaShell.evaluateScript "string:$1" 2>&1 | sed -n 's/^ *string "\(.*\)"$/\1/p'
+}
+w='desktops().filter(function(d){return d.screen==0})[0].widgets("org.zeroos.spacedesk")[0]'
+desk 1
+sleep 4
+body=$(grep -ao "zeroos-spacedesk: Zero's body [a-z0-9]*" "$out/plasmashell.log" | tail -1 | awk '{print $NF}')
+if [[ -f "$XDG_DATA_HOME/zeroos/avatar/ZeroAvatar.qml" ]]; then
+  if [[ "$body" == 3d ]]; then pass "V-SH105: Zero's 3D body loaded"; else fail "V-SH105: body '$body' with the model installed"; fi
+else
+  if [[ "$body" == image ]]; then pass "V-SH105: no model installed, Zero's image shown"; else fail "V-SH105: body '$body' without the model"; fi
+fi
+# V-SH103: a saved position is where the widget is drawn (moved by config, as a drop saves it).
+script "var a=$w; a.currentConfigGroup=[\"General\"]; a.writeConfig(\"positions\", JSON.stringify({telemetry:[420,40]})); print(\"ok\")" >/dev/null
+sleep 3
+spectacle --background --nonotify --fullscreen --output "$out/home-moved.png" >/dev/null 2>&1 || true
+saved=$(script "var a=$w; a.currentConfigGroup=[\"General\"]; print(a.readConfig(\"positions\",\"\"))")
+if [[ "$saved" == *'"telemetry":[420,40]'* ]]; then pass "V-SH103: position saved in the applet's configuration ($saved)"; else fail "V-SH103: positions '$saved'"; fi
+# V-SH104: the spotlight key makes the widget grow and Zero walk to it.
+script "var a=$w; a.currentConfigGroup=[\"General\"]; a.writeConfig(\"spotlight\", \"music@$(date +%s)\"); print(\"ok\")" >/dev/null
+sleep 2
+spectacle --background --nonotify --fullscreen --output "$out/home-spotlight.png" >/dev/null 2>&1 || true
+if grep -aq "zeroos-spacedesk: spotlight music" "$out/plasmashell.log"; then pass "V-SH104: spotlight on music"; else fail "V-SH104: no spotlight line"; fi
+sleep 5
+spectacle --background --nonotify --fullscreen --output "$out/home-walked.png" >/dev/null 2>&1 || true
+if grep -aA2 "zeroos-spacedesk: spotlit music card" "$out/plasmashell.log" | grep -q "Zero walks to"; then pass "V-SH104: Zero walks ($(grep -ao 'Zero walks to [-0-9. ]*' "$out/plasmashell.log" | tail -1))"; else fail "V-SH104: Zero did not walk"; fi
+echo "INFO check home-moved.png (Telemetry at 420,40), home-spotlight.png (Music grown with a glow), home-walked.png (Zero under Music) by eye"

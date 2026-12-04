@@ -17,6 +17,7 @@ if [[ -n "${XDG_DEFAULTS_DIR:-}" ]]; then
   install -Dm644 "$here/spaces/kwinrc" "$XDG_DEFAULTS_DIR/kwinrc"
   install -Dm644 "$here/spaces/kwinrulesrc" "$XDG_DEFAULTS_DIR/kwinrulesrc"
   install -Dm644 "$here/spaces/kglobalshortcutsrc" "$XDG_DEFAULTS_DIR/kglobalshortcutsrc"
+  install -Dm644 "$here/spaces/plasmanotifyrc" "$XDG_DEFAULTS_DIR/plasmanotifyrc"
 fi
 
 # GPU helper (zeroos-status-bar.md): the binary once `just build-helpers` has built it. Its user
@@ -112,3 +113,20 @@ for script in "$here"/kwin/scripts/*/; do
   copy_tree "${script%/}" "$data/kwin/scripts/$(basename "$script")"
 done
 echo "installed into $data"
+
+# Zero's 3D body for Home's stage (zeroos-spacedesk.md section 18.2, OS-255): generated from the
+# owner's rigged model by tools/make-zero-avatar.py with Qt's balsam (qt6-qtquick3d-devel), into
+# $data/zeroos/avatar, and only when the model is newer than the last conversion. The model is not
+# in this repository (13 MB); ZEROOS_AVATAR_VRM names it, by default the ZeroOS checkout beside
+# this one. Without it, Home shows Zero's full-body image instead.
+vrm=${ZEROOS_AVATAR_VRM:-"$here/../ZeroOS/public/ZeroAi Body/zeroai.vrm"}
+balsam=${BALSAM:-/usr/lib64/qt6/bin/balsam}
+avatar="$data/zeroos/avatar"
+if [[ -f "$vrm" && -x "$balsam" ]]; then
+  if [[ ! -f "$avatar/ZeroAvatar.qml" || "$vrm" -nt "$avatar/ZeroAvatar.qml" || "$here/tools/make-zero-avatar.py" -nt "$avatar/ZeroAvatar.qml" ]]; then
+    python3 "$here/tools/make-zero-avatar.py" "$vrm" "$avatar" "$balsam" \
+      || echo "note: Zero's 3D body could not be generated; Home shows her image" >&2
+  fi
+else
+  echo "note: no zeroai.vrm or balsam (qt6-qtquick3d-devel); Home shows Zero's image instead of her 3D body" >&2
+fi

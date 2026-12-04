@@ -44,15 +44,21 @@ sleep 3
 shot today-bar
 
 bar='panels().filter(function(p){return p.location=="top"&&p.screen==0})[0]'
-id=$(script "var w=$bar.widgets(\"org.zeroos.today\")[0]; print(w?w.id:\"\")")
-echo "INFO Today applet id: $id"
-if [[ -n "$id" ]]; then pass "Today sits in the first display's status bar"; else fail "no Today applet in the status bar"; fi
-shortcut=$(script "print($bar.widgets(\"org.zeroos.today\")[0].globalShortcut)")
-if [[ "$shortcut" == "Meta+W" ]]; then pass "Meta+W is the Today shortcut"; else fail "Today shortcut is '$shortcut'"; fi
+dockp='panels().filter(function(p){return p.location=="bottom"})[0]'
+top=$(script "var w=$bar.widgets(\"org.zeroos.today\")[0]; print(w?w.id:\"\")")
+if [[ -n "$top" ]]; then pass "Today (clock and bell) sits in the first display's status bar"; else fail "no Today applet in the status bar"; fi
+# The dock's Today button is a second hub in the dock panel, so it opens above the button (OS-254).
+id=$(script "var w=$dockp.widgets(\"org.zeroos.today\")[0]; print(w?w.id:\"\")")
+echo "INFO dock Today applet id: $id"
+if [[ -n "$id" ]]; then pass "Today button sits in the dock panel"; else fail "no Today applet in the dock panel"; fi
+shortcut=$(script "print($dockp.widgets(\"org.zeroos.today\")[0].globalShortcut)")
+if [[ "$shortcut" == "Meta+W" ]]; then pass "Meta+W is the dock Today's shortcut"; else fail "Today shortcut is '$shortcut'"; fi
+popup=$(kreadconfig6 --file plasmanotifyrc --group Notifications --key PopupPosition)
+if [[ "$popup" == "BottomCenter" ]]; then pass "notification popups at the bottom centre"; else fail "notification popup position '$popup'"; fi
 
 dbus-send --session --type=method_call --dest=org.kde.kglobalaccel /component/plasmashell \
   org.kde.kglobalaccel.Component.invokeShortcut "string:activate widget $id"
 sleep 5
 shot today-open
-echo "INFO check today-open.png by eye: Agenda 'Focus day' (all day) and 'Late review 23:00, Studio', Tasks with one checked, Notifications 'Backup finished', Music 'Nothing playing'"
+echo "INFO check today-open.png by eye: above the dock's Today button; Active Task 'ZeroAI is not running yet'; Agenda 'Focus day' (all day) and 'Late review 23:00, Studio', Tasks with one checked, Notifications 'Backup finished', Music 'Nothing playing'; Weather and News 'No ... source connected yet'; today-bar.png: the test notification at the bottom centre"
 rm -f "$data/agenda.ics" "$data/tasks.json"

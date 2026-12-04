@@ -25,7 +25,7 @@ commit pinned in its `shell.ref` (OS-185) and so far copies only the theme.
 | Today hub | `plasmoids/org.zeroos.today/`, `qml/org.zeroos.files/` | `zeroos-today.md` version 1, `zeroos-files.md` version 1 | Aligned; the Active Task card waits for P2 |
 | Control Center | `plasmoids/org.zeroos.controlcenter/` | `zeroos-control-center.md` version 2 | Aligned; Face Guard waits for its design |
 | Workspaces overview | `plasmoids/org.zeroos.overview/` | `zeroos-overview.md` version 1 | Aligned |
-| Space desktops | `plasmoids/org.zeroos.spacedesk/` | `zeroos-spacedesk.md` version 2 | Aligned |
+| Space desktops | `plasmoids/org.zeroos.spacedesk/` | `zeroos-spacedesk.md` version 3 | Aligned |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | `zeroos-layouts.md` | Aligned for presets (PR #5) |
 | ZeroAI KRunner runner | `krunner/` | `zeroos-krunner-zeroai.md` | Aligned (PR #6) |
 | Spaces | `spaces/` | `zeroos-spaces.md` | Aligned (PR #8): KWin defaults in `/etc/xdg`, no code at login |

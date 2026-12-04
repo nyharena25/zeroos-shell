@@ -5,11 +5,12 @@
 var desktopsArray = desktopsForActivity(currentActivity());
 for (var j = 0; j < desktopsArray.length; j++) {
     desktopsArray[j].wallpaperPlugin = "org.kde.image";
-    // The Space desktops (zeroos-spacedesk.md, OS-232, OS-252) on the first display: left of the
-    // avatar's free right side, below the status bar and right of the spine.
+    // The Space desktops (zeroos-spacedesk.md version 3, OS-232, OS-252, OS-255) on the first
+    // display: the whole area between the status bar, the spine and the dock, since Home's widgets
+    // and Zero's stage use all of it.
     if (desktopsArray[j].screen === 0) {
         var g = screenGeometry(0);
-        desktopsArray[j].addWidget("org.zeroos.spacedesk", 72, 56, Math.min(900, g.width - 144), g.height - 140);
+        desktopsArray[j].addWidget("org.zeroos.spacedesk", 60, 44, g.width - 68, g.height - 44 - 64);
     }
 }
 
@@ -37,13 +38,12 @@ function addStatusBar(screenIndex) {
     bar.addWidget("org.zeroos.layoutengine");
     bar.addWidget("org.kde.plasma.panelspacer");
     // The Today hub is the clock and the bell (zeroos-today.md, OS-229; V-SH65 second option).
-    var today = bar.addWidget("org.zeroos.today");
+    bar.addWidget("org.zeroos.today");
     bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.zeroos.resources");
     var themes = bar.addWidget("org.zeroos.themeswitch");
     if (screenIndex === 0) {
         themes.globalShortcut = "Meta+T";   // OS-199; one instance holds the shortcut
-        today.globalShortcut = "Meta+W";    // OS-199
         // The Control Center (zeroos-control-center.md, OS-244) holds network, audio, battery,
         // Bluetooth and brightness; the tray keeps the other applications' icons and hides its
         // own copies of those items and of the bell (Plasma's own setting).
@@ -79,4 +79,8 @@ dock.floating = true;
 dock.hiding = "dodgewindows";
 // The ZeroOS dock (zeroos-dock.md, OS-228): per-Space pinned apps, the Space's windows and the
 // Ask ZeroAI input, in place of Plasma's task manager.
+// The Today button is a second Today hub, so its popup opens right above it (owner's design
+// section 6, OS-254); it holds Meta+W (OS-199). The bar's clock keeps its own popup.
+var dockToday = dock.addWidget("org.zeroos.today");
+dockToday.globalShortcut = "Meta+W";
 dock.addWidget("org.zeroos.dock");

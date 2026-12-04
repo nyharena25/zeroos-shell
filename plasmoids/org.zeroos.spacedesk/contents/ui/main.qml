@@ -1,7 +1,7 @@
-// ZeroOS Space desktops (docs/os/components/zeroos-spacedesk.md version 1; OS-205, OS-217 to OS-220,
-// OS-232). One widget on the first display's desktop draws each Space's own content (Plasma's
-// desktop belongs to a screen, not to a Space; V-SH90): on Home the ZeroOS and System Telemetry
-// cards (OS-219), on Personal the icon column and the Agenda, Tasks and Notifications cards, and
+// ZeroOS Space desktops (docs/os/components/zeroos-spacedesk.md version 3; OS-205, OS-217 to OS-220,
+// OS-232, OS-252, OS-255). One widget on the first display's desktop draws each Space's own content
+// (Plasma's desktop belongs to a screen, not to a Space; V-SH90): on Home a living desktop, glass
+// widgets the owner drags over Zero's 3D stage (ZeroStage.qml, GlassCard.qml; section 18), on Personal the icon column and the Agenda, Tasks and Notifications cards, and
 // nothing on Development, Research and Creative. The right side stays free for the avatar
 // (zeroai-avatar). Sensors are read only while Home is shown. Applications start through Plasma's
 // task model; tasks, agenda and health come from org.zeroos.files. No command (OS-64); no activity
@@ -56,6 +56,129 @@ PlasmoidItem {
         { title: i18n("History"), icon: "view-history", special: "disabled" }
     ]
 
+    /** Every Home widget (section 18.1): name, title, icon. */
+    readonly property var widgetCatalog: [
+        { name: "zeroos", title: "ZeroOS", icon: "zeroos-logo" },
+        { name: "telemetry", title: i18n("System Telemetry"), icon: "speedometer" },
+        { name: "notifications", title: i18n("Notifications"), icon: "notifications" },
+        { name: "music", title: i18n("Music"), icon: "media-default-album" },
+        { name: "events", title: i18n("Events"), icon: "view-calendar-day" },
+        { name: "shortcuts", title: i18n("Shortcuts"), icon: "applications-all" },
+        { name: "notes", title: i18n("Notes"), icon: "note" },
+        { name: "weather", title: i18n("Weather"), icon: "weather-few-clouds" },
+        { name: "news", title: i18n("News"), icon: "news-subscribe" },
+        { name: "aiusage", title: i18n("AI usage"), icon: "zeroai-logo" },
+        { name: "billing", title: i18n("Cloud billing"), icon: "wallet-open" }
+    ]
+    /** Names of the widgets shown on Home, from the configuration. */
+    readonly property var shownWidgets: String(Plasmoid.configuration.widgets).split(",").filter(n => n.length > 0)
+    /** Saved widget positions: { name: [x, y] }. */
+    readonly property var positions: {
+        try { return JSON.parse(Plasmoid.configuration.positions || "{}"); } catch (e) { return {}; }
+    }
+    /** Name of the widget under the spotlight, or "". */
+    property string spotlit: ""
+    /** Applications of the Shortcuts widget: title, icon, desktop file candidates and their Space. */
+    readonly property var shortcutApps: [
+        { title: "Dolphin", icon: "system-file-manager", ids: ["org.kde.dolphin.desktop"], space: 1 },
+        { title: i18n("Browser"), icon: "internet-web-browser", ids: ["org.mozilla.firefox.desktop", "firefox.desktop", "org.kde.falkon.desktop"], space: 1 },
+        { title: "VS Code", icon: "com.visualstudio.code", ids: ["code.desktop", "com.visualstudio.code.desktop"], space: 2 },
+        { title: "Konsole", icon: "utilities-terminal", ids: ["org.kde.konsole.desktop"], space: 2 },
+        { title: "ONLYOFFICE", icon: "onlyoffice-desktopeditors", ids: ["org.onlyoffice.desktopeditors.desktop", "onlyoffice-desktopeditors.desktop"], space: 3 },
+        { title: "Artcraft", icon: "applications-graphics", ids: ["ai.artcraft.app.desktop", "ArtCraft.desktop"], space: 4 },
+        { title: "Element", icon: "im-user", ids: ["im.riot.Riot.desktop", "element-desktop.desktop"], space: 5 },
+        { title: "KRDC", icon: "krdc", ids: ["org.kde.krdc.desktop"], space: 6 }
+    ]
+    /** Bus name of the MPRIS player the Music widget follows, or "". */
+    property string player: ""
+
+    /** Default place of the widget at position index in the shown list: columns of three. */
+    function defaultPos(index) {
+        const w = Kirigami.Units.gridUnit * 18 + 16;
+        return [16 + Math.floor(index / 3) * w, 16 + (index % 3) * 236];
+    }
+
+    /** Saves a widget's position in the applet's configuration. */
+    function savePos(name, x, y) {
+        const p = Object.assign({}, root.positions);
+        p[name] = [Math.round(x), Math.round(y)];
+        Plasmoid.configuration.positions = JSON.stringify(p);
+        console.log("zeroos-spacedesk: widget " + name + " at " + Math.round(x) + " " + Math.round(y));
+    }
+
+    /** Shows or hides a widget. */
+    function toggleWidget(name) {
+        const list = root.shownWidgets.slice();
+        const i = list.indexOf(name);
+        if (i >= 0) list.splice(i, 1); else list.push(name);
+        Plasmoid.configuration.widgets = list.join(",");
+    }
+
+    /** Puts the spotlight on a widget for 6 s and sends Zero to it (section 18.2). */
+    function spotlight(name) {
+        if (root.widgetCatalog.every(w => w.name !== name)) {
+            console.warn("spacedesk: no widget named " + name);
+            return;
+        }
+        if (root.shownWidgets.indexOf(name) < 0) {
+            root.toggleWidget(name);
+        }
+        root.spotlit = "";   // a repeated request walks her there again
+        root.spotlit = name;
+        spotlightTimer.restart();
+        console.log("zeroos-spacedesk: spotlight " + name);
+    }
+
+    /** Row of a launcher model for the first installed desktop file of ids, or -1. */
+    function rowIn(model, ids) {
+        for (const id of ids) {
+            for (let i = 0; i < model.count; ++i) {
+                const idx = model.makeModelIndex(i);
+                if (String(model.data(idx, TaskManager.AbstractTasksModel.AppId) || "").length > 0
+                    && String(model.data(idx, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon)) === "applications:" + id) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** Opens a Shortcuts application in its own Space: switch first, then start it. */
+    function openInSpace(app) {
+        root.kwinShortcut("Switch to Desktop " + app.space);
+        const row = root.rowIn(homeLaunchers, app.ids);
+        if (row >= 0) {
+            homeLaunchers.requestNewInstance(homeLaunchers.makeModelIndex(row));
+        }
+    }
+
+    /** Looks for MPRIS players on the session bus and follows the first one found. */
+    function findPlayer() {
+        DBus.SessionBus.asyncCall({ service: "org.freedesktop.DBus", path: "/org/freedesktop/DBus",
+                                    iface: "org.freedesktop.DBus", member: "ListNames" }, function(reply) {
+            const names = (reply && reply.value !== undefined ? reply.value : reply) || [];
+            const found = names.filter(n => String(n).startsWith("org.mpris.MediaPlayer2."));
+            root.player = found.length > 0 ? String(found[0]) : "";
+        }, function() {});
+    }
+
+    /** Sends one MPRIS command (PlayPause, Next, Previous) to the followed player. */
+    function playerCommand(member) {
+        if (root.player.length === 0) {
+            return;
+        }
+        DBus.SessionBus.asyncCall({ service: root.player, path: "/org/mpris/MediaPlayer2",
+                                    iface: "org.mpris.MediaPlayer2.Player", member: member },
+                                  function() { mpris.updateAll(); }, function() {});
+    }
+
+    /** One field of the player's metadata (for example "xesam:title"), or fallback. */
+    function meta(key, fallback) {
+        const m = root.unwrap(mpris.properties.Metadata, {}) || {};
+        const v = root.unwrap(m[key], fallback);
+        return Array.isArray(v) ? v.join(", ") : (v === undefined ? fallback : v);
+    }
+
     /** Invokes one of KWin's own shortcuts; failures go to the journal. */
     function kwinShortcut(name) {
         DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/kwin",
@@ -74,7 +197,7 @@ PlasmoidItem {
 
     /** Opens the Today hub through Plasma's "activate widget" shortcut, as Meta+W does. */
     function openToday() {
-        const script = 'var p=panels().filter(function(p){return p.location=="top"&&p.screen==0})[0];'
+        const script = 'var p=panels().filter(function(p){return p.location=="bottom"})[0];'
                      + 'var w=p?p.widgets("org.zeroos.today")[0]:null; print(w?w.id:"")';
         DBus.SessionBus.asyncCall({ service: "org.kde.plasmashell", path: "/PlasmaShell", iface: "org.kde.PlasmaShell",
                                     member: "evaluateScript", arguments: [script] }, function(reply) {
@@ -159,16 +282,29 @@ PlasmoidItem {
         // still hold the previous Space.
         const i = root.spaceIndex;
         const m = i === 0 ? "home" : i === 4 ? "personal" : i === 5 ? "cloud" : "none";
-        if (m === "personal") {
+        if (m === "personal" || m === "home") {
             root.events = Agenda.eventsOn(new Date());
+        }
+        if (m === "home") {
+            root.findPlayer();
         }
         // One line per Space change, read by dev/tests/spacedesk.sh (V-SH90).
         console.log("zeroos-spacedesk: space " + (i + 1) + " shows " + m);
     }
     Connections {
         target: Agenda
-        function onChanged() { if (root.mode === "personal") root.events = Agenda.eventsOn(new Date()); }
+        function onChanged() { if (root.mode === "personal" || root.mode === "home") root.events = Agenda.eventsOn(new Date()); }
     }
+    // The spotlight key is set by ZeroAI through evaluateScript ("name@token", section 18.2).
+    Connections {
+        target: Plasmoid.configuration
+        function onSpotlightChanged() {
+            const name = String(Plasmoid.configuration.spotlight).split("@")[0];
+            if (name.length > 0) root.spotlight(name);
+        }
+    }
+    Timer { id: spotlightTimer; interval: 6000; onTriggered: root.spotlit = "" }
+    Timer { interval: 10000; running: root.mode === "home"; repeat: true; onTriggered: { root.now = new Date(); root.findPlayer(); } }
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     preferredRepresentation: fullRepresentation
@@ -182,6 +318,22 @@ PlasmoidItem {
         separateLaunchers: true
         launchInPlace: false
         launcherList: root.personalApps.reduce((all, a) => all.concat((a.ids || []).map(id => "applications:" + id)), [])
+    }
+    // Launchers of the Shortcuts widget.
+    TaskManager.TasksModel {
+        id: homeLaunchers
+        activity: activities.currentActivity
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        separateLaunchers: true
+        launchInPlace: false
+        launcherList: root.shortcutApps.reduce((all, a) => all.concat(a.ids.map(id => "applications:" + id)), [])
+    }
+    DBus.Properties {
+        id: mpris
+        busType: DBus.BusType.Session
+        service: root.mode === "home" ? root.player : ""
+        path: "/org/mpris/MediaPlayer2"
+        iface: "org.mpris.MediaPlayer2.Player"
     }
     // Windows of every Space, to see whether KRDC sits on Cloud; and KRDC's launcher.
     TaskManager.TasksModel {
@@ -337,67 +489,316 @@ PlasmoidItem {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 20
         Layout.minimumHeight: Kirigami.Units.gridUnit * 20
 
-        // Home: two window-styled cards in a column 320 to 385 px wide (design section 1).
-        ColumnLayout {
+        // Home: Zero's 3D stage under glass widgets the owner drags (section 18, OS-255).
+        Item {
+            id: home
+            anchors.fill: parent
             visible: root.mode === "home"
-            width: Math.max(320, Math.min(385, desk.width))
-            spacing: Kirigami.Units.gridUnit
 
-            WindowCard {
-                Layout.fillWidth: true
-                title: "ZeroOS"
-                PC3.Label { text: i18n("ZeroOS Ready"); font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 1.3; font.bold: true }
-                PC3.Button {
-                    text: sessionWatcher.registered ? i18n("Ask ZeroAI") : i18n("ZeroAI off")
-                    icon.name: "zeroai-logo"
-                    enabled: sessionWatcher.registered
-                    onClicked: root.openZero()
+            // Zero walks to the floor under the spotlit widget (section 18.2).
+            Connections {
+                target: root
+                function onSpotlitChanged() {
+                    const card = root.spotlit.length > 0 ? cardRepeater.cardFor(root.spotlit) : null;
+                    if (card) console.log("zeroos-spacedesk: spotlit " + root.spotlit + " card at " + Math.round(card.x));
+                    if (card) {
+                        stage.walkUnder(card.x + card.width / 2);
+                    }
                 }
-                PC3.Label { text: i18n("Tasks"); opacity: 0.7 }
-                Repeater {
-                    model: Tasks.tasks.filter(t => !t.done).slice(0, 3)
-                    delegate: PC3.Label { required property var modelData; text: "• " + modelData.text; elide: Text.ElideRight; Layout.fillWidth: true }
+            }
+
+            ZeroStage {
+                id: stage
+                anchors.fill: parent
+                active: root.mode === "home"
+                roam: Plasmoid.configuration.roam
+                mini: Plasmoid.configuration.mini
+            }
+
+            Repeater {
+                id: cardRepeater
+                /** The card of a widget, or null. */
+                function cardFor(name) {
+                    for (let i = 0; i < count; ++i) {
+                        const c = itemAt(i);
+                        if (c && c.name === name) return c;
+                    }
+                    return null;
                 }
-                PC3.Label { visible: Tasks.tasks.filter(t => !t.done).length === 0; text: i18n("No open tasks"); opacity: 0.6 }
-                GridLayout {
-                    columns: 2
-                    Layout.fillWidth: true
+                model: root.widgetCatalog.filter(w => root.shownWidgets.indexOf(w.name) >= 0)
+                delegate: GlassCard {
+                    id: card
+                    required property var modelData
+                    required property int index
+                    readonly property var saved: root.positions[modelData.name] || root.defaultPos(index)
+                    name: modelData.name
+                    title: modelData.title
+                    iconName: modelData.icon
+                    spotlit: root.spotlit === modelData.name
+                    x: Math.min(saved[0], Math.max(0, home.width - width))
+                    y: Math.min(saved[1], Math.max(0, home.height - height))
+                    onMoved: (nx, ny) => root.savePos(card.name, nx, ny)
+                    Loader {
+                        Layout.fillWidth: true
+                        sourceComponent: ({ zeroos: zeroosW, telemetry: telemetryW, notifications: notificationsW,
+                                            music: musicW, events: eventsW, shortcuts: shortcutsW, notes: notesW,
+                                            weather: weatherW, news: newsW, aiusage: aiusageW, billing: billingW })[card.name] || null
+                    }
+                }
+            }
+
+            // Control strip, bottom right (section 18.2).
+            Rectangle {
+                anchors { right: parent.right; bottom: parent.bottom; margins: Kirigami.Units.largeSpacing }
+                width: strip.implicitWidth + Kirigami.Units.largeSpacing * 2
+                height: strip.implicitHeight + Kirigami.Units.smallSpacing * 2
+                radius: height / 2
+                color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
+                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.16)
+                z: 200
+                RowLayout {
+                    id: strip
+                    anchors.centerIn: parent
+                    Rectangle { Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4; color: stage.walking ? Kirigami.Theme.highlightColor : Kirigami.Theme.positiveTextColor }
+                    PC3.Label { text: "Zero · " + stage.stateText }
+                    PC3.ToolButton {
+                        text: Plasmoid.configuration.roam ? i18n("Pause Roam") : i18n("Roam")
+                        icon.name: Plasmoid.configuration.roam ? "media-playback-pause" : "media-playback-start"
+                        onClicked: Plasmoid.configuration.roam = !Plasmoid.configuration.roam
+                    }
+                    PC3.ToolButton { text: i18n("Center"); icon.name: "zoom-fit-best"; onClicked: stage.center() }
+                    PC3.ToolButton {
+                        text: i18n("Mini"); icon.name: "zoom-out"; checkable: true
+                        checked: Plasmoid.configuration.mini
+                        onClicked: Plasmoid.configuration.mini = checked
+                    }
+                    PC3.ToolButton {
+                        id: addButton
+                        text: i18n("Widgets"); icon.name: "list-add"
+                        onClicked: widgetMenu.popup(addButton, 0, -widgetMenu.implicitHeight)
+                    }
+                }
+                PC3.Menu {
+                    id: widgetMenu
                     Repeater {
-                        model: [1, 2, 3, 4]
-                        delegate: PC3.Button {
-                            required property int modelData
-                            Layout.fillWidth: true
-                            text: (modelData + 1) + " / " + (spaces.desktopNames[modelData] || "")
-                            onClicked: root.kwinShortcut("Switch to Desktop " + (modelData + 1))
+                        model: root.widgetCatalog
+                        delegate: PC3.MenuItem {
+                            required property var modelData
+                            text: modelData.title
+                            checkable: true
+                            checked: root.shownWidgets.indexOf(modelData.name) >= 0
+                            onTriggered: root.toggleWidget(modelData.name)
                         }
                     }
                 }
             }
 
-            WindowCard {
-                Layout.fillWidth: true
-                title: i18n("System Telemetry")
-                iconName: "speedometer"
-                TelemetryRow { label: i18n("CPU"); value: Math.round(cpu.value || 0) + " %"; fraction: (cpu.value || 0) / 100; samples: root.history.cpu }
-                TelemetryRow { label: i18n("RAM"); value: Math.round(ram.value || 0) + " %"; fraction: (ram.value || 0) / 100; samples: root.history.ram }
-                TelemetryRow {
-                    /** The GPU helper's state. */
-                    readonly property string gpuState: String(root.unwrap(gpu.properties.State, "unknown"))
-                    label: i18n("GPU")
-                    value: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) + " %"
-                         : gpuState === "asleep" ? i18n("asleep") : "—"
-                    fraction: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) / 100 : 0
+            // ---- Widget contents ----
+            Component {
+                id: zeroosW
+                ColumnLayout {
+                    PC3.Label { text: i18n("ZeroOS Ready"); font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 1.3; font.bold: true }
+                    PC3.Button {
+                        text: sessionWatcher.registered ? i18n("Ask ZeroAI") : i18n("ZeroAI is not running yet")
+                        icon.name: "zeroai-logo"
+                        enabled: sessionWatcher.registered
+                        onClicked: root.openZero()
+                    }
+                    PC3.Label { text: i18n("Tasks"); opacity: 0.7 }
+                    Repeater {
+                        model: Tasks.tasks.filter(t => !t.done).slice(0, 3)
+                        delegate: PC3.Label { required property var modelData; text: "• " + modelData.text; elide: Text.ElideRight; Layout.fillWidth: true }
+                    }
+                    PC3.Label { visible: Tasks.tasks.filter(t => !t.done).length === 0; text: i18n("No open tasks"); opacity: 0.6 }
+                    GridLayout {
+                        columns: 2
+                        Layout.fillWidth: true
+                        Repeater {
+                            model: [1, 2, 3, 4]
+                            delegate: PC3.Button {
+                                required property int modelData
+                                Layout.fillWidth: true
+                                text: (modelData + 1) + " / " + (spaces.desktopNames[modelData] || "")
+                                onClicked: root.kwinShortcut("Switch to Desktop " + (modelData + 1))
+                            }
+                        }
+                    }
                 }
-                TelemetryRow { label: i18n("Temp"); value: temp.value ? Math.round(temp.value) + " °C" : "—"; fraction: (temp.value || 0) / 100; samples: root.history.temp }
-                PC3.Label {
+            }
+            Component {
+                id: telemetryW
+                ColumnLayout {
+                    TelemetryRow { label: i18n("CPU"); value: Math.round(cpu.value || 0) + " %"; fraction: (cpu.value || 0) / 100; samples: root.history.cpu }
+                    TelemetryRow { label: i18n("RAM"); value: Math.round(ram.value || 0) + " %"; fraction: (ram.value || 0) / 100; samples: root.history.ram }
+                    TelemetryRow {
+                        /** The GPU helper's state. */
+                        readonly property string gpuState: String(root.unwrap(gpu.properties.State, "unknown"))
+                        label: i18n("GPU")
+                        value: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) + " %"
+                             : gpuState === "asleep" ? i18n("asleep") : "—"
+                        fraction: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) / 100 : 0
+                    }
+                    TelemetryRow { label: i18n("Temp"); value: temp.value ? Math.round(temp.value) + " °C" : "—"; fraction: (temp.value || 0) / 100; samples: root.history.temp }
+                    PC3.Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.Wrap
+                        opacity: 0.6
+                        font: Kirigami.Theme.smallFont
+                        text: Health.available
+                              ? i18n("Health %1 · root disk %2 %", String(Health.report.status !== undefined ? Health.report.status : i18n("unknown")),
+                                     String(Health.report.root_used_pct !== undefined ? Health.report.root_used_pct : i18n("unknown")))
+                              : i18n("Health report: unknown")
+                    }
+                }
+            }
+            Component {
+                id: notificationsW
+                ColumnLayout {
+                    RowLayout {
+                        PC3.Label { text: notifications.count === 0 ? i18n("All clear") : i18np("1 notification", "%1 notifications", notifications.count); opacity: 0.7; Layout.fillWidth: true }
+                        PC3.ToolButton { text: i18n("Clear"); enabled: notifications.count > 0; onClicked: notifications.clear(NotificationManager.Notifications.ClearExpired) }
+                    }
+                    Repeater {
+                        model: notifications
+                        delegate: RowLayout {
+                            id: hnote
+                            required property var model
+                            required property int index
+                            Layout.fillWidth: true
+                            PC3.Label {
+                                text: (hnote.model.summary || "") + (hnote.model.body ? " · " + String(hnote.model.body).replace(/<[^>]*>/g, "").trim() : "")
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                            PC3.ToolButton { icon.name: "window-close"; onClicked: notifications.close(notifications.index(hnote.index, 0)) }
+                        }
+                    }
+                }
+            }
+            Component {
+                id: musicW
+                ColumnLayout {
+                    PC3.Label { visible: root.player.length === 0; text: i18n("Nothing playing"); opacity: 0.7 }
+                    RowLayout {
+                        visible: root.player.length > 0
+                        Layout.fillWidth: true
+                        Image {
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 3
+                            Layout.preferredHeight: Layout.preferredWidth
+                            source: root.meta("mpris:artUrl", "")
+                            fillMode: Image.PreserveAspectCrop
+                            visible: status === Image.Ready
+                        }
+                        ColumnLayout {
+                            spacing: 0
+                            Layout.fillWidth: true
+                            PC3.Label { text: root.meta("xesam:title", i18n("Unknown title")); font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
+                            PC3.Label { text: root.meta("xesam:artist", ""); opacity: 0.7; elide: Text.ElideRight; Layout.fillWidth: true }
+                        }
+                    }
+                    RowLayout {
+                        Layout.alignment: Qt.AlignHCenter
+                        enabled: root.player.length > 0
+                        PC3.ToolButton { icon.name: "media-skip-backward"; onClicked: root.playerCommand("Previous") }
+                        PC3.ToolButton {
+                            icon.name: String(root.unwrap(mpris.properties.PlaybackStatus, "")) === "Playing" ? "media-playback-pause" : "media-playback-start"
+                            onClicked: root.playerCommand("PlayPause")
+                        }
+                        PC3.ToolButton { icon.name: "media-skip-forward"; onClicked: root.playerCommand("Next") }
+                    }
+                }
+            }
+            Component {
+                id: eventsW
+                ColumnLayout {
+                    PC3.Label {
+                        visible: !Agenda.available
+                        text: i18n("No calendar. Export your calendar to ~/.local/share/zeroos/agenda.ics")
+                        wrapMode: Text.Wrap; Layout.fillWidth: true; opacity: 0.7
+                    }
+                    PC3.Label { visible: Agenda.available && root.events.length === 0; text: i18n("Nothing today"); opacity: 0.7 }
+                    Repeater {
+                        model: root.events.slice(0, 5)
+                        delegate: RowLayout {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            PC3.Label { text: modelData.allDay ? i18n("All day") : Qt.formatTime(modelData.start, Qt.locale().timeFormat(Locale.ShortFormat)); opacity: 0.7; Layout.preferredWidth: Kirigami.Units.gridUnit * 4 }
+                            PC3.Label { text: modelData.title; elide: Text.ElideRight; Layout.fillWidth: true }
+                        }
+                    }
+                    PC3.Label { visible: root.nextUp().length > 0; text: root.nextUp(); color: Kirigami.Theme.highlightColor }
+                }
+            }
+            Component {
+                id: shortcutsW
+                GridLayout {
+                    columns: 4
+                    Repeater {
+                        model: root.shortcutApps
+                        delegate: PC3.ToolButton {
+                            id: sc
+                            required property var modelData
+                            readonly property bool installed: homeLaunchers.count >= 0 && root.rowIn(homeLaunchers, modelData.ids) >= 0
+                            Layout.fillWidth: true
+                            enabled: installed
+                            opacity: installed ? 1 : 0.4
+                            display: PC3.AbstractButton.TextUnderIcon
+                            icon.name: modelData.icon
+                            text: modelData.title
+                            PC3.ToolTip.text: installed ? i18n("Open in %1 / %2", modelData.space, spaces.desktopNames[modelData.space - 1] || "")
+                                                        : i18n("%1 is not installed", modelData.title)
+                            PC3.ToolTip.visible: hovered
+                            onClicked: root.openInSpace(modelData)
+                        }
+                    }
+                }
+            }
+            Component {
+                id: notesW
+                PC3.TextArea {
                     Layout.fillWidth: true
-                    wrapMode: Text.Wrap
-                    opacity: 0.6
-                    font: Kirigami.Theme.smallFont
-                    text: Health.available
-                          ? i18n("Health %1 · root disk %2 %", String(Health.report.status !== undefined ? Health.report.status : i18n("unknown")),
-                                 String(Health.report.root_used_pct !== undefined ? Health.report.root_used_pct : i18n("unknown")))
-                          : i18n("Health report: unknown")
+                    Layout.preferredHeight: Kirigami.Units.gridUnit * 6
+                    wrapMode: TextEdit.Wrap
+                    placeholderText: i18n("Important notes…")
+                    text: Plasmoid.configuration.notes
+                    onTextChanged: notesSave.restart()
+                    Timer { id: notesSave; interval: 800; onTriggered: Plasmoid.configuration.notes = parent.text }
+                }
+            }
+            Component {
+                id: weatherW
+                ColumnLayout {
+                    RowLayout {
+                        Kirigami.Icon { source: "weather-none-available"; Layout.preferredWidth: Kirigami.Units.iconSizes.medium; Layout.preferredHeight: Layout.preferredWidth }
+                        Kirigami.Heading { level: 1; text: "—°" }
+                    }
+                    PC3.Label { text: i18n("No weather source connected yet"); opacity: 0.6; font: Kirigami.Theme.smallFont }
+                }
+            }
+            Component {
+                id: newsW
+                ColumnLayout {
+                    Repeater {
+                        model: 3
+                        delegate: Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Kirigami.Units.smallSpacing * 2; radius: 2; color: Qt.alpha(Kirigami.Theme.textColor, 0.08) }
+                    }
+                    PC3.Label { text: i18n("No news source connected yet"); opacity: 0.6; font: Kirigami.Theme.smallFont }
+                }
+            }
+            Component {
+                id: aiusageW
+                ColumnLayout {
+                    RowLayout { PC3.Label { text: i18n("Tokens today"); opacity: 0.7; Layout.fillWidth: true } PC3.Label { text: "—" } }
+                    RowLayout { PC3.Label { text: i18n("Cache"); opacity: 0.7; Layout.fillWidth: true } PC3.Label { text: "—" } }
+                    PC3.Label { text: i18n("Not connected yet: comes from ZeroAI's status"); opacity: 0.6; font: Kirigami.Theme.smallFont; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                }
+            }
+            Component {
+                id: billingW
+                ColumnLayout {
+                    RowLayout { PC3.Label { text: i18n("This month"); opacity: 0.7; Layout.fillWidth: true } PC3.Label { text: "— / —" } }
+                    PC3.ProgressBar { Layout.fillWidth: true; from: 0; to: 1; value: 0; enabled: false }
+                    PC3.Label { text: i18n("Not connected yet: comes from ZeroAI's status"); opacity: 0.6; font: Kirigami.Theme.smallFont; wrapMode: Text.Wrap; Layout.fillWidth: true }
                 }
             }
         }

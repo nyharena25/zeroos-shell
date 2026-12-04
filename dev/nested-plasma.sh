@@ -46,6 +46,12 @@ if [[ ! -f "$marker" || "${RESET:-0}" == 1 ]]; then
   first=true
   # The box's Fedora defaults switch the look by light or dark preference; ZeroOS sets one look.
   kwriteconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel false
+  # A reset also forgets Space names and counts changed inside the session, so the six Spaces
+  # come back from the defaults in spaces/kwinrc (OS-66).
+  if [[ "${RESET:-0}" == 1 && -f "$XDG_CONFIG_HOME/kwinrc" ]]; then
+    awk '/^\[/ { skip = ($0 == "[Desktops]") } !skip' "$XDG_CONFIG_HOME/kwinrc" >"$XDG_CONFIG_HOME/kwinrc.new"
+    mv "$XDG_CONFIG_HOME/kwinrc.new" "$XDG_CONFIG_HOME/kwinrc"
+  fi
   # Colours, Plasma style, icons and wallpaper before KWin and Plasma start.
   plasma-apply-lookandfeel --apply org.zeroos.desktop >/dev/null 2>&1 || true
 fi

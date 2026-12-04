@@ -1,5 +1,5 @@
 // ZeroOS dock (docs/os/components/zeroos-dock.md, version 1; OS-42, OS-202, OS-203, OS-204, OS-228).
-// One 48 px row on the first display: the Today button, the current Space's pinned applications,
+// One 48 px row on the first display, right of the Today hub's button: the current Space's pinned applications,
 // the current Space's open windows from Plasma's task model, and the Ask ZeroAI input. The input
 // never talks to Zero: Enter calls org.zeroos.zeroai.Intent1.Ask, which opens the overlay with the
 // text filled in and sends nothing (AG-286). On Personal only a private input shows; it stays off
@@ -23,13 +23,23 @@ PlasmoidItem {
      *  likely Flatpak and RPM desktop names until an installed copy confirms them (V-SH70). As in Plasma's
      *  task manager, a pinned application with a window on the Space shows in the windows group
      *  instead. */
+    readonly property var browser: ({ label: "Browser", icon: "internet-web-browser",
+        ids: ["org.mozilla.firefox.desktop", "firefox.desktop", "org.chromium.Chromium.desktop",
+              "chromium-browser.desktop", "com.brave.Browser.desktop", "brave-browser.desktop",
+              "app.zen_browser.zen.desktop", "org.kde.falkon.desktop"] })
+    readonly property var konsole: ({ label: "Terminal (Konsole)", icon: "utilities-terminal", ids: ["org.kde.konsole.desktop"] })
+    /** Slots in the owner's design (ZEROOS-DESKTOP-DESIGN.md section 6): every slot shows, even
+     *  when nothing is installed for it; such a slot is dimmed and says so (OS-254). `home` is the
+     *  Home button, which returns to Space 1. */
     readonly property var pinTable: [
-        [["org.kde.dolphin.desktop"], ["org.mozilla.firefox.desktop", "firefox.desktop"]],
-        [["code.desktop", "com.visualstudio.code.desktop"], ["org.kde.konsole.desktop"],
-         ["org.mozilla.firefox.desktop", "firefox.desktop"]],
-        [["org.mozilla.firefox.desktop", "firefox.desktop"], ["org.kde.konsole.desktop"],
-         ["org.onlyoffice.desktopeditors.desktop", "onlyoffice-desktopeditors.desktop"]],
-        [["org.mozilla.firefox.desktop", "firefox.desktop"], ["ai.artcraft.app.desktop", "ArtCraft.desktop"]],
+        [{ label: "Home", icon: "go-home", home: true },
+         { label: "Dolphin (Files)", icon: "system-file-manager", ids: ["org.kde.dolphin.desktop"] }, browser],
+        [{ label: "VS Code", icon: "com.visualstudio.code", ids: ["code.desktop", "com.visualstudio.code.desktop"] },
+         konsole, browser],
+        [browser, konsole,
+         { label: "ONLYOFFICE", icon: "onlyoffice-desktopeditors",
+           ids: ["org.onlyoffice.desktopeditors.desktop", "onlyoffice-desktopeditors.desktop"] }],
+        [browser, { label: "Artcraft", icon: "applications-graphics", ids: ["ai.artcraft.app.desktop", "ArtCraft.desktop"] }],
         [],
         []   // Cloud: nothing, not even the input (OS-250)
     ]
@@ -50,7 +60,8 @@ PlasmoidItem {
     property string handOverError: ""
     /** True while an Ask call waits for its reply. */
     property bool asking: false
-    /** Rows of the task model that are pinned launchers to show, in table order. */
+    /** Pinned slots to show, in table order: { row, label, icon, home }; row is -1 for the Home
+     *  button and for a slot with nothing installed. */
     property var pinnedRows: []
     /** Rows of the task model that are windows of the current Space. */
     property var windowRows: []
@@ -60,7 +71,7 @@ PlasmoidItem {
     function launchersFor(index) {
         const slots = index >= 0 && index < root.pinTable.length ? root.pinTable[index] : [];
         const out = [];
-        slots.forEach(slot => slot.forEach(id => out.push("applications:" + id)));
+        slots.forEach(slot => (slot.ids || []).forEach(id => out.push("applications:" + id)));
         return out;
     }
 
@@ -70,6 +81,7 @@ PlasmoidItem {
         const index = spaces.desktopIds.indexOf(spaces.currentDesktop);
         const byUrl = {};
         const wins = [];
+        const running = {};   // app ids with a window here: their launcher row is hidden by the model
         for (let i = 0; i < tasks.count; ++i) {
             const idx = tasks.makeModelIndex(i);
             if (tasks.data(idx, TaskManager.AbstractTasksModel.IsLauncher)) {
@@ -82,52 +94,39 @@ PlasmoidItem {
                 }
             } else if (tasks.data(idx, TaskManager.AbstractTasksModel.IsWindow)) {
                 wins.push(i);
+                running[String(tasks.data(idx, TaskManager.AbstractTasksModel.AppId) || "")] = true;
             }
         }
         const pins = [];
         const slots = index >= 0 && index < root.pinTable.length ? root.pinTable[index] : [];
         slots.forEach(slot => {
-            const hit = slot.map(id => byUrl[id]).find(r => r !== undefined);
-            if (hit !== undefined) {
-                pins.push(hit);
+            const hit = (slot.ids || []).map(id => byUrl[id]).find(r => r !== undefined);
+            if (hit === undefined && (slot.ids || []).some(id => running[id.replace(/\.desktop$/, "")])) {
+                return;   // running: its window shows in the windows group instead
             }
+            pins.push({ row: hit === undefined ? -1 : hit, label: slot.label, icon: slot.icon, home: slot.home === true });
         });
         root.pinnedRows = pins;
         root.windowRows = wins;
         // One line per refresh, read by dev/tests/dock.sh (V-SH74).
         console.log("zeroos-dock: space " + (index + 1) + " pinned "
-                    + pins.map(r => tasks.data(tasks.makeModelIndex(r), TaskManager.AbstractTasksModel.AppId)).join(",")
+                    + pins.map(p => p.home ? "home" : p.row < 0 ? "missing:" + p.label.split(" ")[0]
+                               : tasks.data(tasks.makeModelIndex(p.row), TaskManager.AbstractTasksModel.AppId)).join(",")
                     + " windows " + wins.length);
-    }
-
-    /** Opens or closes the Today hub of the first display's status bar: one fixed, read-only
-     *  script asks Plasma for the hub's applet id, then Plasma's own "activate widget" shortcut
-     *  toggles it, as Meta+W does (zeroos-dock.md section 2). */
-    function toggleToday() {
-        const script = 'var p=panels().filter(function(p){return p.location=="top"&&p.screen==0})[0];'
-                     + 'var w=p?p.widgets("org.zeroos.today")[0]:null; print(w?w.id:"")';
-        DBus.SessionBus.asyncCall({ service: "org.kde.plasmashell", path: "/PlasmaShell",
-                                    iface: "org.kde.PlasmaShell", member: "evaluateScript",
-                                    arguments: [script] }, function(reply) {
-            const id = String(reply && reply.value !== undefined ? reply.value : reply).trim();
-            if (id.length === 0) {
-                console.warn("dock: no Today hub in the status bar");
-                return;
-            }
-            DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/plasmashell",
-                                        iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
-                                        arguments: ["activate widget " + id] }, function() {}, function(r) {
-                console.warn("dock: Today shortcut failed: " + (r.error ? r.error.message : r));
-            });
-        }, function(reply) {
-            console.warn("dock: Today lookup failed: " + (reply.error ? reply.error.message : reply));
-        });
     }
 
     /** Sends the input's text to the overlay through Ask; clears the input on success, keeps it
      *  and shows a message on error or after 2 s without a reply (design section 9). */
     function ask(text) {
-        if (text.trim().length === 0 || !root.sessionPresent || root.personal || root.asking) {
+        if (text.trim().length === 0 || root.asking) {
+            return;
+        }
+        if (root.personal) {
+            root.handOverError = i18n("Private asks arrive with ZeroAI's incognito mode");
+            return;
+        }
+        if (!root.sessionPresent) {
+            root.handOverError = i18n("ZeroAI is not running yet");
             return;
         }
         root.asking = true;
@@ -193,6 +192,41 @@ PlasmoidItem {
         }
     }
 
+    /** Switches to Space 1 through KWin's own shortcut, as Meta+1 does. */
+    function goHome() {
+        DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/kwin",
+                                    iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+                                    arguments: ["Switch to Desktop 1"] }, function() {}, function(r) {
+            console.warn("dock: Home failed: " + (r.error ? r.error.message : r));
+        });
+    }
+
+    /** A pinned slot whose row is -1: the Home button, or an application that is not installed. */
+    component SlotButton: PC3.ToolButton {
+        id: slotButton
+        /** The slot: { label, icon, home }. */
+        property var slot: ({})
+        enabled: slot.home === true
+        opacity: enabled ? 1 : 0.45
+        Layout.preferredWidth: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
+        Layout.preferredHeight: Layout.preferredWidth
+        contentItem: Kirigami.Icon {
+            source: slotButton.slot.icon || "applications-other"
+            fallback: "applications-other"
+            implicitWidth: Kirigami.Units.iconSizes.medium
+            implicitHeight: Kirigami.Units.iconSizes.medium
+        }
+        PC3.ToolTip.text: slot.home ? i18n("Home") : i18n("%1 is not installed", slot.label || "")
+        PC3.ToolTip.visible: hovered
+        onClicked: root.goHome()
+        Rectangle {   // the Home button is "running" while Home is the current Space
+            visible: slotButton.slot.home === true && root.spaceIndex === 0
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom }
+            width: Kirigami.Units.gridUnit; height: 2; radius: 1
+            color: Kirigami.Theme.highlightColor
+        }
+    }
+
     /** One icon of the dock: a pinned application or an open window. */
     component TaskButton: PC3.ToolButton {
         id: button
@@ -248,20 +282,17 @@ PlasmoidItem {
         Layout.preferredWidth: implicitWidth
         spacing: Kirigami.Units.smallSpacing
 
-        PC3.ToolButton {
-            visible: !root.personal
-            icon.name: "view-calendar-day"
-            text: i18n("Today")
-            display: PC3.AbstractButton.TextBesideIcon
-            Layout.minimumWidth: implicitWidth
-            PC3.ToolTip.text: i18n("Today (Meta+W)")
-            PC3.ToolTip.visible: hovered
-            onClicked: root.toggleToday()
-        }
-        Separator { visible: !root.personal && root.pinnedRows.length > 0 }
         Repeater {
             model: root.personal ? [] : root.pinnedRows
-            delegate: TaskButton { required property int modelData; row: modelData; isWindow: false }
+            delegate: Loader {
+                id: pin
+                required property var modelData
+                Layout.preferredWidth: Kirigami.Units.iconSizes.medium + Kirigami.Units.smallSpacing * 2
+                Layout.preferredHeight: Layout.preferredWidth
+                sourceComponent: pin.modelData.row < 0 ? slotComponent : taskComponent
+                Component { id: slotComponent; SlotButton { slot: pin.modelData } }
+                Component { id: taskComponent; TaskButton { row: pin.modelData.row; isWindow: false } }
+            }
         }
         Separator { visible: !root.personal && root.windowRows.length > 0 }
         Repeater {
@@ -276,9 +307,8 @@ PlasmoidItem {
                 id: input
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 16
                 maximumLength: root.maxLength
-                enabled: root.sessionPresent && !root.personal && !root.asking
-                placeholderText: root.personal ? i18n("Ask ZeroAI privately… (not available yet)")
-                               : root.sessionPresent ? i18n("Ask ZeroAI…") : i18n("ZeroAI off")
+                enabled: !root.asking
+                placeholderText: root.personal ? i18n("Ask ZeroAI privately…") : i18n("Ask ZeroAI…")
                 onAccepted: root.ask(text)
                 onTextChanged: root.handOverError = ""
                 Keys.onEscapePressed: { text = ""; root.handOverError = ""; }

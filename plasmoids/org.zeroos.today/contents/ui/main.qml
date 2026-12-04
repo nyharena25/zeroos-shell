@@ -4,16 +4,19 @@
 // The popup holds the Agenda (org.zeroos.files, from ~/.local/share/zeroos/agenda.ics), Tasks
 // (org.zeroos.files, tasks.json shared with spacedesk), Notifications (Plasma's history, never an
 // approval, SR-17) and Playing Music (any MPRIS player over D-Bus). The ZeroAI Active Task card
-// comes with the core in P2; Weather and News are left out (OS-206). Meta+W opens it. No network,
+// shows its interface until the core reports tasks (P2); Weather and News show theirs until their
+// sources are chosen (OS-254, earlier left out by OS-206). Meta+W opens it. No network,
 // no command (OS-64).
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
 import org.kde.notificationmanager as NotificationManager
+import org.kde.taskmanager as TaskManager
 import org.kde.plasma.workspace.dbus as DBus
 import org.zeroos.files
 
@@ -141,11 +144,42 @@ PlasmoidItem {
         ? i18np("1 unread notification", "%1 unread notifications", notifications.unreadNotificationsCount)
         : i18n("Click or Meta+W for Today")
 
+    /** True in the dock panel, where the hub is the "Today" button (owner's design section 6). */
+    readonly property bool inDock: Plasmoid.location === PlasmaCore.Types.BottomEdge
+    /** Position of the current Space, 0 to 5, or -1. */
+    readonly property int spaceIndex: spaces.desktopIds.indexOf(spaces.currentDesktop)
+    /** The dock's Today button hides on Personal (only the private input shows) and on Cloud. */
+    readonly property bool hiddenHere: inDock && (spaceIndex === 4 || spaceIndex === 5)
+    /** True while a process owns zeroai-session's bus name; the Active Task card is UI only until
+     *  the core reports a task (P2). */
+    readonly property bool zeroPresent: sessionWatcher.registered
+
+    TaskManager.VirtualDesktopInfo { id: spaces }
+    DBus.DBusServiceWatcher {
+        id: sessionWatcher
+        busType: DBus.BusType.Session
+        watchedService: "org.zeroos.zeroai.Session1"
+    }
+
     compactRepresentation: MouseArea {
-        Layout.minimumWidth: row.implicitWidth + Kirigami.Units.largeSpacing
+        visible: !root.hiddenHere
+        Layout.minimumWidth: root.hiddenHere ? 0 : (root.inDock ? dockRow.implicitWidth : row.implicitWidth) + Kirigami.Units.largeSpacing
+        Layout.maximumWidth: root.hiddenHere ? 0 : -1
         onClicked: root.expanded = !root.expanded
+        RowLayout {   // in the dock: icon and "Today", with the unread mark
+            id: dockRow
+            visible: root.inDock
+            anchors.centerIn: parent
+            Kirigami.Icon {
+                source: "view-calendar-day"
+                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Layout.preferredWidth
+            }
+            PC3.Label { text: i18n("Today") }
+        }
         RowLayout {
             id: row
+            visible: !root.inDock
             anchors.centerIn: parent
             spacing: Kirigami.Units.largeSpacing
             PC3.Label {
@@ -201,7 +235,9 @@ PlasmoidItem {
         id: hub
         Layout.preferredWidth: Plasmoid.configuration.width
         Layout.minimumWidth: 340
-        Layout.preferredHeight: Math.max(Kirigami.Units.gridUnit * 20, Screen.desktopAvailableHeight - Kirigami.Units.gridUnit * 6)
+        // As tall as its cards, up to the screen between the bar and the dock.
+        Layout.preferredHeight: Math.min(grid.implicitHeight + Kirigami.Units.gridUnit * 3,
+                                         Screen.desktopAvailableHeight - Kirigami.Units.gridUnit * 6)
         spacing: Kirigami.Units.largeSpacing
 
         RowLayout {
@@ -233,7 +269,22 @@ PlasmoidItem {
                 columnSpacing: Kirigami.Units.largeSpacing
                 rowSpacing: Kirigami.Units.largeSpacing
 
-                // Tier 2: Agenda and Tasks (the Active Task card of tier 1 comes in P2).
+                // Tier 1: ZeroAI Active Task, interface only until the core reports tasks (P2).
+                Card {
+                    title: i18n("ZeroAI Active Task")
+                    span: 12
+                    actions: [
+                        PC3.ToolButton { icon.name: "media-playback-pause"; text: i18n("Pause"); enabled: false },
+                        PC3.ToolButton { icon.name: "window-new"; text: i18n("Open"); enabled: false }
+                    ]
+                    PC3.Label {
+                        text: root.zeroPresent ? i18n("No active task") : i18n("ZeroAI is not running yet")
+                        opacity: 0.7
+                    }
+                    PC3.ProgressBar { Layout.fillWidth: true; from: 0; to: 1; value: 0; enabled: false }
+                }
+
+                // Tier 2: Agenda and Tasks.
                 Card {
                     title: i18n("Agenda")
                     span: 6
@@ -414,6 +465,43 @@ PlasmoidItem {
                         }
                         PC3.ToolButton { icon.name: "media-skip-forward"; onClicked: root.playerCommand("Next") }
                     }
+                }
+
+                // Tier 4: Weather and News, interface only until their sources are chosen.
+                Card {
+                    title: i18n("Weather")
+                    span: 5
+                    RowLayout {
+                        Kirigami.Icon { source: "weather-none-available"; Layout.preferredWidth: Kirigami.Units.iconSizes.medium; Layout.preferredHeight: Layout.preferredWidth }
+                        Kirigami.Heading { level: 1; text: "—°" }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Repeater {
+                            model: 3
+                            delegate: ColumnLayout {
+                                required property int index
+                                Layout.fillWidth: true
+                                PC3.Label { text: Qt.formatTime(new Date(root.now.getTime() + (index + 1) * 3600000), "HH:00"); opacity: 0.7; Layout.alignment: Qt.AlignHCenter }
+                                PC3.Label { text: "—°"; Layout.alignment: Qt.AlignHCenter }
+                            }
+                        }
+                    }
+                    PC3.Label { text: i18n("No weather source connected yet"); opacity: 0.6; font: Kirigami.Theme.smallFont }
+                }
+                Card {
+                    title: i18n("News")
+                    span: 7
+                    Repeater {
+                        model: 3
+                        delegate: RowLayout {
+                            required property int index
+                            Layout.fillWidth: true
+                            Rectangle { Layout.preferredWidth: 3; Layout.preferredHeight: Kirigami.Units.gridUnit; radius: 1; color: Qt.alpha(Kirigami.Theme.textColor, 0.2) }
+                            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Kirigami.Units.smallSpacing * 2; radius: 2; color: Qt.alpha(Kirigami.Theme.textColor, 0.08) }
+                        }
+                    }
+                    PC3.Label { text: i18n("No news source connected yet"); opacity: 0.6; font: Kirigami.Theme.smallFont }
                 }
             }
         }

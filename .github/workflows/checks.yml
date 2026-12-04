@@ -24,7 +24,7 @@ jobs:
       image: registry.fedoraproject.org/fedora-toolbox@sha256:b08d62e64ec5fb25a69156d36511183a6051b5fe9361018f8d2694c044e2d9a8
     steps:
       - name: Install the check tools (Fedora packages)
-        run: dnf install -y --setopt=install_weak_deps=False git just ShellCheck gitleaks jq qt6-qtdeclarative-devel qt6-qtbase-devel cmake gcc-c++ kf6-kcalendarcore-devel doxygen
+        run: dnf install -y --setopt=install_weak_deps=False git just ShellCheck gitleaks jq qt6-qtdeclarative-devel qt6-qtbase-devel cmake gcc-c++ kf6-kcalendarcore-devel doxygen qt6-qtquick3d-devel
 
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

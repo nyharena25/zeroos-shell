@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings of org.zeroos.spacedesk (zeroos-spacedesk.md section 18, OS-255). Kept by Plasma in the
+     applet's own configuration; nothing else is written. -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- Home widgets shown, comma-separated widget names. -->
+    <entry name="widgets" type="String">
+      <default>zeroos,telemetry,notifications,music,events,shortcuts</default>
+    </entry>
+    <!-- Widget positions as JSON: {"name": [x, y], ...}, in pixels from the canvas's top left. -->
+    <entry name="positions" type="String">
+      <default>{}</default>
+    </entry>
+    <!-- The Notes widget's text. -->
+    <entry name="notes" type="String">
+      <default></default>
+    </entry>
+    <!-- Spotlight request: "<widget name>@<any changing token>". ZeroAI sets it through
+         org.kde.PlasmaShell.evaluateScript; the widget grows and Zero walks to it. -->
+    <entry name="spotlight" type="String">
+      <default></default>
+    </entry>
+    <!-- Zero roams the stage on her own. -->
+    <entry name="roam" type="Bool">
+      <default>true</default>
+    </entry>
+    <!-- Zero at half size (Mini). -->
+    <entry name="mini" type="Bool">
+      <default>false</default>
+    </entry>
+  </group>
+</kcfg>

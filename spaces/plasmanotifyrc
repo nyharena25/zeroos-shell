@@ -1,0 +1,4 @@
+# ZeroOS notification popups (owner's desktop design, OS-254): bottom centre, just above the dock,
+# as in the design's sample. Installed as /etc/xdg/plasmanotifyrc; the owner's own setting wins.
+[Notifications]
+PopupPosition=BottomCenter

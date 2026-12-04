@@ -109,8 +109,16 @@ yet.
 
 ## Home, Personal and Cloud desktops
 
-**Home** shows the ZeroOS card (ask Zero, your open tasks, buttons to the other Spaces) and the
-System Telemetry card. **Personal** shows your apps in a column, your agenda for the week,
+**Home** is a living desktop. Zero stands on a 3D floor: click the floor and she walks there;
+with Roam on she wanders by herself. The strip at the bottom right says what she is doing and
+has **Pause Roam**, **Center** (back to the middle), **Mini** (half size) and **Widgets**, which
+lists every widget to show or hide: ZeroOS, System Telemetry, Notifications, Music (play, pause,
+skip for any music player), Events (today's agenda), Shortcuts (each app opens in its own Space),
+Notes, Weather, News, AI usage and Cloud billing. The last four show "not connected yet" until
+their data sources exist. Drag a widget by its title bar; it stays where you drop it. When you
+ask Zero about one ("show me the weather", "pause the music"), that widget comes forward and
+grows for a few seconds and Zero walks over to it (this needs Zero running). Her 3D body comes
+from `zeroai.vrm`; without it, Home shows her picture instead. **Personal** shows your apps in a column, your agenda for the week,
 your tasks and your notifications ("+Task" turns one into a task). **Cloud** (Meta+7) is your
 cloud Ubuntu desktop: press **Connect** to open it full screen in KRDC over the tailnet;
 clipboard and file sharing stay off unless you turn them on for that session. Starting or
@@ -133,21 +141,23 @@ The row at the bottom of the first display shows what belongs to the Space you a
 
 | Space | Pinned applications |
 |---|---|
-| Home | Dolphin, Firefox |
-| Development | VS Code, Konsole, Firefox |
-| Research | Firefox, Konsole, ONLYOFFICE |
-| Creative | Firefox (Artcraft later) |
+| Home | Home, Dolphin, Browser |
+| Development | VS Code, Konsole, Browser |
+| Research | Browser, Konsole, ONLYOFFICE |
+| Creative | Browser, Artcraft |
 | Personal | none: only "Ask ZeroAI privately…" |
 
 After them come the Space's open windows; the active one has a wider accent mark. Click a pinned
-application to start it, a window to raise it, the active window to minimise it. Applications
-that are not installed do not appear.
+application to start it, a window to raise it, the active window to minimise it. An application
+that is not installed stays in its place, dimmed, and says so when you point at it. Home's Home
+button brings you back to Home.
 
 **Ask ZeroAI…**: type a question and press Enter. The ZeroAI overlay opens with your text filled
-in; nothing is sent until you press Enter there. Escape clears the box. "ZeroAI off": Zero is not
-running. "Could not open ZeroAI": Zero did not answer within 2 seconds; your text is kept, try
-again. The **Today** button opens the Today hub. The private input on Personal is not available
-yet.
+in; nothing is sent until you press Enter there. Escape clears the box. "ZeroAI is not running
+yet": Zero is not running. "Could not open ZeroAI": Zero did not answer within 2 seconds; your
+text is kept, try again. The **Today** button (left of the dock, or Meta+W) opens the Today hub
+right above it. On Personal only "Ask ZeroAI privately…" shows; private asks arrive with Zero's
+incognito mode. Notifications pop up at the bottom centre, just above the dock.
 
 ## Spine
 

@@ -8,6 +8,15 @@ moves (docs/dev/README.md, "Release").
 
 ### Added
 
+- Home version 3 (`zeroos-spacedesk.md` section 18, OS-255): a living desktop with Zero's own
+  3D body (from `zeroai.vrm`, converted at install by `tools/make-zero-avatar.py` with Qt's
+  balsam) on a 3D floor, walking where you click, roaming, Center and Mini; glass widgets you
+  drag (ZeroOS, Telemetry, Notifications, Music, Events, Shortcuts, Notes, Weather, News, AI
+  usage, Cloud billing); a spotlight that grows a widget and sends Zero to it.
+- Review fixes (OS-254): the dock shows every designed slot (missing apps dimmed) and Home's Home
+  button; "Ask ZeroAI…" even before Zero runs; the Today button sits in the dock panel so the
+  hub opens above it, with the Active Task, Weather and News cards as interface; notifications
+  pop up at the bottom centre; `RESET=1` restores the six Space names.
 - Layouts version 2 (`zeroos-layouts.md` section 17, OS-227, OS-142): 6 px gap; two new
   patterns, Master-Stack (Meta+Alt+M) and Focus (Meta+Alt+F), also in the layout chip's popup;
   Master-Stack's ratio per Space, 68/32 on Development, 58/42 on Research, 65/35 elsewhere, set in

@@ -18,7 +18,7 @@ The owner maintains every component; an agent is named only as the last writer (
 | Today hub | `plasmoids/org.zeroos.today/` | The owner | Claude Code | `zeroos-today.md` (version 1) | OS-199, OS-205, OS-206, OS-229, OS-235 |
 | Control Center | `plasmoids/org.zeroos.controlcenter/` | The owner | Claude Code | `zeroos-control-center.md` (version 2) | OS-207 to OS-210, OS-239 to OS-244 |
 | Workspaces overview | `plasmoids/org.zeroos.overview/` | The owner | Claude Code | `zeroos-overview.md` (version 1) | OS-199, OS-212, OS-231 |
-| Space desktops | `plasmoids/org.zeroos.spacedesk/` | The owner | Claude Code | `zeroos-spacedesk.md` (version 2) | OS-217 to OS-220, OS-232, OS-252 |
+| Space desktops | `plasmoids/org.zeroos.spacedesk/` | The owner | Claude Code | `zeroos-spacedesk.md` (version 3) | OS-217 to OS-220, OS-232, OS-252, OS-255 |
 | Shell file access (C++ QML module) | `qml/org.zeroos.files/` | The owner | Claude Code | `zeroos-files.md` (version 2) | OS-235 to OS-239, OS-243 |
 | Navigation spine | `plasmoids/org.zeroos.spine/` | The owner | Claude Code | `zeroos-spine.md` (version 3) | OS-38, OS-42, OS-64, OS-74, OS-188, OS-200, OS-201, OS-225 |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | The owner | Claude Code | `zeroos-layouts.md` (version 1) | OS-38, OS-70, OS-126 |
