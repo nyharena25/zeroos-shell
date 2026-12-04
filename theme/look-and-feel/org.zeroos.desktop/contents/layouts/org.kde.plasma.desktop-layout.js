@@ -23,6 +23,11 @@ function addStatusBar(screenIndex) {
     brand.writeConfig("role", "brand");
     bar.addWidget("org.zeroos.zeroai");
     bar.addWidget("org.zeroos.spaces");
+    if (screenIndex === 0) {
+        // The Workspaces overview takes no room; it holds Meta+O (zeroos-overview.md, OS-231).
+        var overview = bar.addWidget("org.zeroos.overview");
+        overview.globalShortcut = "Meta+O";
+    }
     bar.addWidget("org.zeroos.layoutengine");
     bar.addWidget("org.kde.plasma.panelspacer");
     // The Today hub is the clock and the bell (zeroos-today.md, OS-229; V-SH65 second option).

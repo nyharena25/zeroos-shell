@@ -24,6 +24,7 @@ commit pinned in its `shell.ref` (OS-185) and so far copies only the theme.
 | Dock | `plasmoids/org.zeroos.dock/` | `zeroos-dock.md` version 1 | Aligned; the private Personal input waits |
 | Today hub | `plasmoids/org.zeroos.today/`, `qml/org.zeroos.files/` | `zeroos-today.md` version 1, `zeroos-files.md` version 1 | Aligned; the Active Task card waits for P2 |
 | Control Center | `plasmoids/org.zeroos.controlcenter/` | `zeroos-control-center.md` version 2 | Aligned; Face Guard waits for its design |
+| Workspaces overview | `plasmoids/org.zeroos.overview/` | `zeroos-overview.md` version 1 | Aligned |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | `zeroos-layouts.md` | Aligned for presets (PR #5) |
 | ZeroAI KRunner runner | `krunner/` | `zeroos-krunner-zeroai.md` | Aligned (PR #6) |
 | Spaces | `spaces/` | `zeroos-spaces.md` | Aligned (PR #8): KWin defaults in `/etc/xdg`, no code at login |
@@ -45,7 +46,7 @@ presets after a real KWin restart and login (V-SH55).
 | Path | What it holds |
 |---|---|
 | `theme/` | Four global themes (Carbon Dusk, Alabaster, Arctic Slate, Obsidian Violet) and `org.zeroos.desktop` with the panel layout: colour schemes, Plasma styles, Aurorae window frames, wallpaper, marks |
-| `plasmoids/` | The nine ZeroOS plasmoids, each with its `README.md` |
+| `plasmoids/` | The ten ZeroOS plasmoids, each with its `README.md` |
 | `qml/` | Compiled QML modules (C++), each with its `README.md`: `org.zeroos.files` |
 | `kwin/scripts/org.zeroos.layouts/` | The layout engine (patterns, presets, groups) |
 | `helpers/zeroos-gpu-status/` | Rust user service for the GPU chip |

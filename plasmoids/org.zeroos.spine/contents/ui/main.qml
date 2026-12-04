@@ -28,10 +28,10 @@ PlasmoidItem {
     readonly property var entries: [
         { key: "home",     icon: "home",     title: i18n("Home"),     subtitle: i18n("Main desktop"),
           route: "shortcut", component: kwinComponent, shortcut: "Switch to Desktop 1" },
-        // Spaces opens the Workspaces overview; until org.zeroos.overview is installed this is
-        // KWin's Overview effect (zeroos-status-bar.md section 17.4, the same fallback).
+        // Spaces opens the Workspaces overview (org.zeroos.overview), or KWin's Overview effect
+        // when that applet is missing (zeroos-status-bar.md section 17.4, the same fallback).
         { key: "spaces",   icon: "spaces",   title: i18n("Spaces"),   subtitle: i18n("Workspaces overview"),
-          route: "shortcut", component: kwinComponent, shortcut: "Overview" },
+          route: "overview" },
         { key: "library",  icon: "library",  title: i18n("Library"),  subtitle: i18n("Apps, files and resources"),
           route: "folders" },
         // One System Monitor entry replaces Activity and System (OS-200).
@@ -99,6 +99,26 @@ PlasmoidItem {
         implicitHeight: implicitWidth
     }
 
+    /** Opens the Workspaces overview: one fixed, read-only script asks Plasma for the
+     *  org.zeroos.overview applet of the first display's bar, then Plasma's own "activate widget"
+     *  shortcut toggles it, as Meta+O does (zeroos-overview.md). Without that applet, KWin's
+     *  Overview effect opens instead (zeroos-status-bar.md section 17.4). */
+    function openOverview() {
+        const script = 'var p=panels().filter(function(p){return p.location=="top"&&p.screen==0})[0];'
+                     + 'var w=p?p.widgets("org.zeroos.overview")[0]:null; print(w?w.id:"")';
+        DBus.SessionBus.asyncCall({ service: "org.kde.plasmashell", path: "/PlasmaShell", iface: "org.kde.PlasmaShell",
+                                    member: "evaluateScript", arguments: [script] }, function(reply) {
+            const id = String(reply && reply.value !== undefined ? reply.value : reply).trim();
+            if (id.length === 0) {
+                root.call({ service: "org.kde.kglobalaccel", path: root.kwinComponent, iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut", arguments: ["Overview"] }, "spaces");
+                return;
+            }
+            DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/plasmashell",
+                                        iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+                                        arguments: ["activate widget " + id] }, function() {}, function() {});
+        }, function() { root.call({ service: "org.kde.kglobalaccel", path: root.kwinComponent, iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut", arguments: ["Overview"] }, "spaces"); });
+    }
+
     /** Opens an entry through its route and collapses the popup. */
     function open(entry) {
         root.expanded = false;
@@ -116,6 +136,9 @@ PlasmoidItem {
             break;
         case "settings":
             KCMUtils.KCMLauncher.openSystemSettings("");
+            break;
+        case "overview":
+            root.openOverview();
             break;
         }
     }

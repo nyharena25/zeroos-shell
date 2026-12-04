@@ -15,7 +15,7 @@ the left edge; on the other Spaces it is shown again.
 | Entry | Opens | Route |
 |---|---|---|
 | Home | Desktop 1 | kglobalaccel `invokeShortcut("Switch to Desktop 1")` on `/component/kwin` |
-| Spaces | The Workspaces overview; KWin's Overview until `org.zeroos.overview` is installed | `invokeShortcut("Overview")` on `/component/kwin` |
+| Spaces | The Workspaces overview (`org.zeroos.overview`); KWin's Overview when that applet is missing | One fixed `evaluateScript` finds the applet, then `invokeShortcut("activate widget N")` on `/component/plasmashell` |
 | Library | Dolphin in the home folder | `org.freedesktop.FileManager1.ShowFolders` (Dolphin is started on demand) |
 | System Monitor | System Monitor, Overview page (pulse icon) | `invokeShortcut("overview")` on `/component/org_kde_plasma_systemmonitor_desktop` |
 | Settings | System Settings | `KCMLauncher.openSystemSettings("")` (`org.kde.kcmutils`) |

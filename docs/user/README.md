@@ -54,7 +54,9 @@ down when idle; the figures may be up to 15 s old (OS-187).
 
 Click a dot to go to that Space; scroll over the dots for the next or previous Space; hover a dot
 for its name. The current Space shows as a bar, followed by its number and name ("1 / Home"); click
-the name for the Workspaces overview (KWin's Overview until the ZeroOS overview is installed).
+the name, press Meta+O or use the spine's Spaces entry for the **Workspaces overview**: one card
+per Space with a preview of its windows (Personal's is blurred), its preset, and its key; click a
+card to go there, Escape to close.
 
 ### ZeroOS button, clock and theme switcher
 
@@ -136,7 +138,7 @@ yet.
 | Entry | Opens |
 |---|---|
 | Home | The Home Space (highlighted while you are on it) |
-| Spaces | The overview of all Spaces (KWin's Overview until the ZeroOS overview is installed) |
+| Spaces | The Workspaces overview (Meta+O) |
 | Library | Dolphin in your home folder |
 | System Monitor | System Monitor on its Overview page; its Processes page is one click away inside |
 | Settings | System Settings |

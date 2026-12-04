@@ -12,8 +12,8 @@ Maintainer: the owner ([MAINTAINERS.md](../../MAINTAINERS.md)).
 - Click a dot: switch to that Space. Scroll over the indicator: next or previous Space.
 - Hover a dot: the Space's name.
 - The current Space's number and name follow the dots ("1 / Home"); click them for the Workspaces
-  overview. Until `org.zeroos.overview` is installed this is KWin's Overview effect (design
-  section 17.4).
+  overview (`org.zeroos.overview`, found with one fixed `evaluateScript`, opened through Plasma's
+  "activate widget" shortcut); without that applet, KWin's Overview effect (design section 17.4).
 - With `role=brand` (`contents/config/main.xml`, group `General`, default `spaces`; any other
   value counts as `spaces`): the ZeroOS mark and "ZeroOS"; a click switches to Home. The panel
   layout adds one instance in each role.

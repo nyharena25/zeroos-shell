@@ -18,6 +18,8 @@ moves (docs/dev/README.md, "Release").
   new theme switcher), a temperature chip, the RAM chip in GiB, the Hardware Monitor popover with
   60 s charts kept in memory, and thin separators between groups. The Plasma launcher is replaced
   by the ZeroOS button. The pill always reads "ZeroAI" with a grey or green dot.
+- Workspaces overview `org.zeroos.overview` (`zeroos-overview.md`, OS-231): five Space cards with
+  window previews, Personal blurred; Meta+O, the spine's Spaces entry and the Space name open it.
 - Control Center `org.zeroos.controlcenter` (`zeroos-control-center.md` v2, OS-244): quick settings,
   AI Core (Emergency Stop opens Zero's overlay), Shield from the health report, Access shortcuts.
 - `org.zeroos.files` 1.1: a read-only `Health` part for `/run/zeroos/health.json` (OS-243).

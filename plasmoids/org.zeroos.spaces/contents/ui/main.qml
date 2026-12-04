@@ -36,10 +36,24 @@ PlasmoidItem {
         });
     }
 
-    /** Opens the Workspaces overview. Until org.zeroos.overview is installed this is KWin's
-     *  Overview effect, the fallback of zeroos-status-bar.md section 17.4. */
+    /** Opens the Workspaces overview: one fixed, read-only script asks Plasma for the
+     *  org.zeroos.overview applet of the first display's bar, then Plasma's own "activate widget"
+     *  shortcut toggles it, as Meta+O does (zeroos-overview.md). Without that applet, KWin's
+     *  Overview effect opens instead (zeroos-status-bar.md section 17.4). */
     function openOverview() {
-        root.kwinShortcut("Overview");
+        const script = 'var p=panels().filter(function(p){return p.location=="top"&&p.screen==0})[0];'
+                     + 'var w=p?p.widgets("org.zeroos.overview")[0]:null; print(w?w.id:"")';
+        DBus.SessionBus.asyncCall({ service: "org.kde.plasmashell", path: "/PlasmaShell", iface: "org.kde.PlasmaShell",
+                                    member: "evaluateScript", arguments: [script] }, function(reply) {
+            const id = String(reply && reply.value !== undefined ? reply.value : reply).trim();
+            if (id.length === 0) {
+                root.kwinShortcut("Overview");
+                return;
+            }
+            DBus.SessionBus.asyncCall({ service: "org.kde.kglobalaccel", path: "/component/plasmashell",
+                                        iface: "org.kde.kglobalaccel.Component", member: "invokeShortcut",
+                                        arguments: ["activate widget " + id] }, function() {}, function() {});
+        }, function() { root.kwinShortcut("Overview"); });
     }
 
     fullRepresentation: root.brand ? brandButton : spacesRow
