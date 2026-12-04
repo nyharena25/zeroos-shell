@@ -17,3 +17,9 @@ Id_5=5a3f6b10-0000-4000-8000-000000000005
 Name_5=Personal
 Id_6=5a3f6b10-0000-4000-8000-000000000006
 Name_6=Cloud
+
+# Master-Stack ratios per Space for the layout script (zeroos-layouts.md version 2, OS-227):
+# the main window's share of the width, keyed by the Space ids above; other Spaces use 0.65.
+[Script-org.zeroos.layouts]
+MasterRatio_5a3f6b10-0000-4000-8000-000000000002=0.68
+MasterRatio_5a3f6b10-0000-4000-8000-000000000003=0.58

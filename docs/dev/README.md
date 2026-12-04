@@ -79,6 +79,7 @@ the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds 
 | `theme` | `TESTS=theme dev/smoke.sh` | Panel thicknesses (V-SH62), Aurorae frames per theme (V-SH61), a screenshot of each theme |
 | `desktop-probes` | `TESTS=desktop-probes dev/smoke.sh` | Plasma feasibility probes V-SH60, V-SH68, V-SH73, V-SH88, V-SH90 |
 | `krunner-zeroai` | `TESTS=krunner-zeroai dev/smoke.sh` | KRunner loads the plugin; V-SH51; V-SH52 |
+| `layouts` | `TESTS=layouts dev/smoke.sh` | Layouts version 2: Master-Stack 6 px gaps and per-Space ratio on Development and Research, again after reloading the script (V-SH72); Focus (V-SH57) |
 | `phase3` | `TESTS=phase3 dev/smoke.sh` | Spaces from the defaults (V-SH40), starting rules (V-SH41), Split, Grid, groups, Organized, Space switch |
 | `multimonitor` | `OUTPUTS=2 TESTS=multimonitor dev/smoke.sh` | Patterns stay on the active display |
 | `kwin-probe` | `TESTS=kwin-probe dev/smoke.sh` | Prints KWin scripting facts used by the design |

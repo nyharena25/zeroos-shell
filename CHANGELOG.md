@@ -8,6 +8,10 @@ moves (docs/dev/README.md, "Release").
 
 ### Added
 
+- Layouts version 2 (`zeroos-layouts.md` section 17, OS-227, OS-142): 6 px gap; two new
+  patterns, Master-Stack (Meta+Alt+M) and Focus (Meta+Alt+F), also in the layout chip's popup;
+  Master-Stack's ratio per Space, 68/32 on Development, 58/42 on Research, 65/35 elsewhere, set in
+  the script's configuration in kwinrc.
 - Theme version 2 (`zeroos-theme.md` section 17, OS-223): four global themes, Carbon Dusk (the
   default), Alabaster, Arctic Slate and Obsidian Violet, each with its colour scheme, Plasma style
   and Aurorae window frames (34 px titlebar, rounded corners, application icon, − □ ×). Every text

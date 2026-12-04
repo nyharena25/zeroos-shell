@@ -3,12 +3,12 @@
     "KPlugin": {
         "Authors": [{ "Name": "ZeroOS" }],
         "Category": "Window Management",
-        "Description": "ZeroOS layout engine: Split, Grid and Overlap patterns; Traditional, Organized and Connected presets",
+        "Description": "ZeroOS layout engine: Split, Grid, Overlap, Master-Stack and Focus patterns; Traditional, Organized and Connected presets",
         "EnabledByDefault": true,
         "Id": "org.zeroos.layouts",
         "License": "Apache-2.0",
         "Name": "ZeroOS Layout Engine",
-        "Version": "0.1"
+        "Version": "0.2"
     },
     "X-Plasma-API": "javascript",
     "X-Plasma-MainScript": "code/main.js"

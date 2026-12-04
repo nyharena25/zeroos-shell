@@ -1,11 +1,16 @@
-// ZeroOS layout engine (docs/os/05, OS-38). Native KWin script; it never takes control away:
-//  - patterns (Split, Grid, Overlap) arrange the current Space once, on request;
+// ZeroOS layout engine (zeroos-layouts.md version 2, OS-38, OS-142, OS-227). Native KWin script;
+// it never takes control away:
+//  - patterns (Split, Grid, Overlap, Master-Stack, Focus) arrange the current Space once, on
+//    request, with a 6 px gap; Master-Stack's ratio is read per Space when it runs;
 //  - presets choose what happens to new windows: Traditional (nothing), Organized (re-grid the
 //    Space when a window opens or closes), Connected (new windows join the Space's group);
 //  - a group's windows raise and minimise together; any window can be moved or resized freely.
 "use strict";
 
-const GAP = 8;
+/** Gap between windows and at the work-area edge, in pixels (version 2, OS-227). */
+const GAP = 6;
+/** Master-Stack's main-window share for a Space without a configured ratio (65/35). */
+const DEFAULT_RATIO = 0.65;
 let preset = "traditional";
 const groups = {};          // desktop id -> array of window internalId strings
 let syncingMinimize = false;
@@ -64,6 +69,51 @@ function overlap() {
     const width = a.width * 0.62, height = a.height * 0.68;
     ws.forEach((w, i) => place(w, a.x + 2 * GAP + i * step, a.y + 2 * GAP + i * step, width, height));
     log("overlap " + ws.length);
+}
+
+/**
+ * The main window's share of the width for Master-Stack on a Space, read when the pattern runs.
+ * Ratios live in the script's own configuration, `[Script-org.zeroos.layouts]` in kwinrc, one key
+ * per Space id: `MasterRatio_<desktop UUID>=0.68`. The image ships Development 0.68 and Research
+ * 0.58 in /etc/xdg/kwinrc; the owner may override them in ~/.config/kwinrc. Values outside
+ * 0.2 to 0.8, or not numbers, fall back to 0.65.
+ * @param {KWin.VirtualDesktop} desktop the Space
+ * @returns {number} share between 0.2 and 0.8
+ */
+function ratioFor(desktop) {
+    const value = Number(readConfig("MasterRatio_" + desktop.id, DEFAULT_RATIO));
+    return (value >= 0.2 && value <= 0.8) ? value : DEFAULT_RATIO;
+}
+
+/**
+ * Master-Stack (OS-142): the topmost window on the left at the Space's ratio, the others stacked
+ * top to bottom in the rest; one window alone takes the whole area.
+ */
+function masterStack() {
+    const ws = windowsHere();
+    if (ws.length === 0) { return; }
+    const a = area(), r = ratioFor(workspace.currentDesktop);
+    if (ws.length === 1) {
+        place(ws[0], a.x + GAP, a.y + GAP, a.width - 2 * GAP, a.height - 2 * GAP);
+        log("master-stack 1 ratio " + r);
+        return;
+    }
+    const inner = a.width - 3 * GAP, mainW = Math.round(inner * r), stackW = inner - mainW;
+    const rest = ws.slice(1), h = (a.height - (rest.length + 1) * GAP) / rest.length;
+    place(ws[0], a.x + GAP, a.y + GAP, mainW, a.height - 2 * GAP);
+    rest.forEach((w, i) => place(w, a.x + 2 * GAP + mainW, a.y + GAP + i * (h + GAP), stackW, h));
+    log("master-stack " + ws.length + " ratio " + r);
+}
+
+/** Focus (OS-142): the active window, or the topmost one, centred at 75 % of the area. */
+function focus() {
+    const ws = windowsHere();
+    if (ws.length === 0) { return; }
+    const w = ws.includes(workspace.activeWindow) ? workspace.activeWindow : ws[0];
+    const a = area(), width = a.width * 0.75, height = a.height * 0.75;
+    place(w, a.x + (a.width - width) / 2, a.y + (a.height - height) / 2, width, height);
+    workspace.activeWindow = w;
+    log("focus " + w.resourceClass);
 }
 
 // Groups ("Connected")
@@ -141,6 +191,8 @@ function setPreset(name) {
 registerShortcut("ZeroOS Split", "ZeroOS: split the two front windows", "Meta+Alt+S", split);
 registerShortcut("ZeroOS Grid", "ZeroOS: arrange the Space in a grid", "Meta+Alt+G", () => grid());
 registerShortcut("ZeroOS Overlap", "ZeroOS: cascade the Space's windows", "Meta+Alt+O", overlap);
+registerShortcut("ZeroOS Master-Stack", "ZeroOS: main window beside a stack of the others", "Meta+Alt+M", masterStack);
+registerShortcut("ZeroOS Focus", "ZeroOS: centre the active window at 75 %", "Meta+Alt+F", focus);
 registerShortcut("ZeroOS Toggle Group", "ZeroOS: add or remove the active window from the Space's group", "Meta+Alt+C", () => toggleGroup());
 registerShortcut("ZeroOS Preset Traditional", "ZeroOS: Traditional layout preset", "", () => setPreset("traditional"));
 registerShortcut("ZeroOS Preset Organized", "ZeroOS: Organized layout preset", "", () => setPreset("organized"));

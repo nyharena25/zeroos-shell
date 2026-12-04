@@ -11,7 +11,7 @@ as usual and are not repeated here.
 | Status bar | The floating bar at the top of every display, in three zones: left, the ZeroOS button, ZeroAI pill, Spaces and layout preset; centre, the clock and notification bell; right, the resource chips and theme switcher (tray on the first display only) |
 | Spine | The vertical icon rail on the left of the first display: Home, Spaces, Library, System Monitor, Settings; hidden on the Creative and Personal Spaces |
 | Space | One of six named virtual desktops: Home, Development, Research, Creative, Personal, Cloud; Meta+1 to Meta+5 and Meta+7 (Meta+6 is ZeroAI) |
-| Pattern | A one-time arrangement of the current Space: Split, Grid, Overlap |
+| Pattern | A one-time arrangement of the current Space: Split, Grid, Overlap, Master-Stack, Focus |
 | Preset | What happens to new windows on a Space: Traditional, Organized, Connected; one per Space |
 | Group | Windows of a Space that raise and minimise together |
 | ZeroAI | The agent layer of ZeroOS (repository `ZeroAI`). Until phase P2 its core is not installed; the shell says so rather than pretending |
@@ -77,11 +77,17 @@ Click the preset chip (grid icon and the current preset's name):
   Organized: the Space is kept in a grid as windows open and close (choosing it arranges the
   Space once at once). Connected: new windows join the Space's group. The choice is saved for that
   Space and comes back after a restart or a new login.
-- **Arrange now**: Split (two front windows side by side), Grid, Overlap (cascade). Only the
-  active display is arranged.
+- **Arrange now**: Split (two front windows side by side), Grid, Overlap (cascade), Master-Stack
+  (the front window large on the left, the others stacked on the right) and Focus (the active
+  window centred). Only the active display is arranged, with 6 px between windows. Master-Stack's
+  main window takes 68 % of the width on Development, 58 % on Research and 65 % elsewhere; the
+  layout engine's README says how to change these. No Space arranges windows on its own:
+  Development opens windows like any desktop, and the 68/32 split happens only when you run
+  Master-Stack.
 - **Connect or disconnect the active window** from the Space's group.
 
-Keyboard: Meta+Alt+S split, Meta+Alt+G grid, Meta+Alt+O overlap, Meta+Alt+C connect.
+Keyboard: Meta+Alt+S split, Meta+Alt+G grid, Meta+Alt+O overlap, Meta+Alt+M master-stack,
+Meta+Alt+F focus, Meta+Alt+C connect.
 KWin's own snapping and tiling (drag to an edge, Meta+T) stay available. To undo an arrangement,
 move or resize windows as usual; to undo a preset, choose Traditional. Groups are forgotten at
 logout.

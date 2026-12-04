@@ -8,7 +8,7 @@ preset. Designs: `ZeroOS/docs/os/components/zeroos-status-bar.md` and `zeroos-la
 
 - The chip shows a grid icon and the current Space's preset name (status bar version 2); a click
   opens a popup with the three presets (Traditional, Organized, Connected), the
-  "arrange now" patterns (Split, Grid, Overlap) and "Connect or disconnect the active window".
+  "arrange now" patterns (Split, Grid, Overlap, Master-Stack, Focus) and "Connect or disconnect the active window".
 - The checked preset is the current Space's saved preset; choosing one saves it for that Space.
   Choosing Organized also arranges the Space once.
 - On every Space change, at start and when KWin reappears on the bus, the plasmoid sends the

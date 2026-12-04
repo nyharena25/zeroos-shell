@@ -139,6 +139,10 @@ PlasmoidItem {
             PC3.Button { icon.name: "view-grid"; text: i18n("Grid"); onClicked: root.kwinShortcut("ZeroOS Grid") }
             PC3.Button { icon.name: "window-duplicate"; text: i18n("Overlap"); onClicked: root.kwinShortcut("ZeroOS Overlap") }
         }
+        RowLayout {
+            PC3.Button { icon.name: "view-split-left-right"; text: i18n("Master-Stack"); onClicked: root.kwinShortcut("ZeroOS Master-Stack") }
+            PC3.Button { icon.name: "zoom-fit-best"; text: i18n("Focus"); onClicked: root.kwinShortcut("ZeroOS Focus") }
+        }
 
         PC3.Button {
             icon.name: "link"
@@ -150,7 +154,7 @@ PlasmoidItem {
             wrapMode: Text.Wrap
             opacity: 0.6
             font: Kirigami.Theme.smallFont
-            text: i18n("Shortcuts: Meta+Alt+S split, Meta+Alt+G grid, Meta+Alt+O overlap, Meta+Alt+C connect. KWin's own snapping and tiling (drag to an edge, Meta+T) stay available.")
+            text: i18n("Shortcuts: Meta+Alt+S split, Meta+Alt+G grid, Meta+Alt+O overlap, Meta+Alt+M master-stack, Meta+Alt+F focus, Meta+Alt+C connect. KWin's own snapping and tiling (drag to an edge, Meta+T) stay available.")
         }
     }
 }
