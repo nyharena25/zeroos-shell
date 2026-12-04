@@ -18,6 +18,14 @@
     <entry name="notes" type="String">
       <default></default>
     </entry>
+    <!-- Personal: the Important list as JSON, [{"id", "text", "created"}], at most 20 (section 19). -->
+    <entry name="important" type="String">
+      <default>[]</default>
+    </entry>
+    <!-- Personal: the MemryNote widget's quick note, kept here until MemryNote is packaged. -->
+    <entry name="memryNote" type="String">
+      <default></default>
+    </entry>
     <!-- Spotlight request: "<widget name>@<any changing token>". ZeroAI sets it through
          org.kde.PlasmaShell.evaluateScript; the widget grows and Zero walks to it. -->
     <entry name="spotlight" type="String">
