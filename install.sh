@@ -63,19 +63,30 @@ fi
 wallpaper="$here/theme/wallpapers/ZeroOS/contents/images/2560x1440.png"
 [[ -f "$wallpaper" ]] || python3 -I "$here/tools/make-wallpaper.py" "$wallpaper"
 
-install -Dm644 "$here/theme/color-schemes/ZeroOS.colors" "$data/color-schemes/ZeroOS.colors"
+# Theme version 2 (zeroos-theme.md section 17, OS-223): four colour schemes, Plasma styles,
+# window decorations and look-and-feels, plus the version 1 names kept as the Carbon Dusk alias.
+for scheme in "$here"/theme/color-schemes/*.colors; do
+  install -Dm644 "$scheme" "$data/color-schemes/$(basename "$scheme")"
+done
 install -Dm644 "$here/theme/icons/zeroos-logo.svg" "$data/icons/hicolor/scalable/apps/zeroos-logo.svg"
 install -Dm644 "$here/theme/icons/zeroai-logo.svg" "$data/icons/hicolor/scalable/apps/zeroai-logo.svg"
 
 # Replace one ZeroOS package folder; refuses any destination that is not a ZeroOS package.
 copy_tree() {
-  case "$2" in */ZeroOS|*/org.zeroos.*) ;; *) echo "refusing to replace $2" >&2; exit 1 ;; esac
+  case "$2" in */ZeroOS|*/ZeroOS[A-Z]*|*/org.zeroos.*) ;; *) echo "refusing to replace $2" >&2; exit 1 ;; esac
   rm -rf -- "$2"
   mkdir -p "$(dirname "$2")"
   cp -r "$1" "$2"
 }
-copy_tree "$here/theme/desktoptheme/ZeroOS"              "$data/plasma/desktoptheme/ZeroOS"
-copy_tree "$here/theme/look-and-feel/org.zeroos.desktop" "$data/plasma/look-and-feel/org.zeroos.desktop"
+for style in "$here"/theme/desktoptheme/*/; do
+  copy_tree "${style%/}" "$data/plasma/desktoptheme/$(basename "$style")"
+done
+for lnf in "$here"/theme/look-and-feel/*/; do
+  copy_tree "${lnf%/}" "$data/plasma/look-and-feel/$(basename "$lnf")"
+done
+for deco in "$here"/theme/aurorae/*/; do
+  copy_tree "${deco%/}" "$data/aurorae/themes/$(basename "$deco")"
+done
 copy_tree "$here/theme/wallpapers/ZeroOS"                "$data/wallpapers/ZeroOS"
 for applet in "$here"/plasmoids/*/; do
   copy_tree "${applet%/}" "$data/plasma/plasmoids/$(basename "$applet")"

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Plasma style, Alabaster: Breeze shapes in the Alabaster colours (zeroos-theme version 2)",
+        "Id": "ZeroOSLight",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Alabaster",
+        "Version": "0.2"
+    },
+    "X-Plasma-API": "5.0"
+}

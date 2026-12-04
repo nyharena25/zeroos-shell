@@ -94,10 +94,11 @@ desk 2; runqml "$dir/tasks.qml" 5 | sed 's/$/ (desktop 2)/'
 desk 5; runqml "$dir/tasks.qml" 5 | sed 's/$/ (desktop 5)/'
 before=$(pgrep -c -x dolphin || true)
 desk 1; runqml "$dir/tasks.qml" 16 -- launch &
+launcher=$!
 sleep 9
 after=$(pgrep -c -x dolphin || true)
 ps -eo pid,ppid,comm | grep -E "dolphin|kioworker|qml" | sed "s/^/ZPROBE V-SH73 ps /"
-wait
+wait "$launcher"   # only the probe: Konsole and Dolphin keep running until pkill below
 echo "ZPROBE V-SH73 dolphin processes before=$before after=$after"
 for pid in $(pgrep -x dolphin); do echo "ZPROBE V-SH73 dolphin parent=$(ps -o comm= -p "$(ps -o ppid= -p "$pid" | tr -d ' ')")"; done
 

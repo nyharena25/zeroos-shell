@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Carbon Dusk (default): graphite with violet and cyan accents; colours, Plasma style and window frames, no panel layout",
+        "Id": "org.zeroos.carbon",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Carbon Dusk",
+        "Version": "0.2"
+    }
+}

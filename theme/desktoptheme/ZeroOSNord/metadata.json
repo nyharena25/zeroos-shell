@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Plasma style, Arctic Slate: Breeze shapes in the Arctic Slate colours (zeroos-theme version 2)",
+        "Id": "ZeroOSNord",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Arctic Slate",
+        "Version": "0.2"
+    },
+    "X-Plasma-API": "5.0"
+}

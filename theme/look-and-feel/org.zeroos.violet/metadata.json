@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Obsidian Violet: classic ZeroOS violet; colours, Plasma style and window frames, no panel layout",
+        "Id": "org.zeroos.violet",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Obsidian Violet",
+        "Version": "0.2"
+    }
+}

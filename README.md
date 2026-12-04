@@ -40,7 +40,7 @@ presets after a real KWin restart and login (V-SH55).
 
 | Path | What it holds |
 |---|---|
-| `theme/` | Look-and-feel `org.zeroos.desktop`, colour scheme, Plasma style, wallpaper, mark, panel layout |
+| `theme/` | Four global themes (Carbon Dusk, Alabaster, Arctic Slate, Obsidian Violet) and `org.zeroos.desktop` with the panel layout: colour schemes, Plasma styles, Aurorae window frames, wallpaper, marks |
 | `plasmoids/` | The five ZeroOS plasmoids, each with its `README.md` |
 | `kwin/scripts/org.zeroos.layouts/` | The layout engine (patterns, presets, groups) |
 | `helpers/zeroos-gpu-status/` | Rust user service for the GPU chip |

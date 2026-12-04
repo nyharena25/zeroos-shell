@@ -100,6 +100,15 @@ anywhere. To hide the result entirely: System Settings → Search → Plasma Sea
 
 ## Look
 
-The ZeroOS global theme is applied to new accounts. To change it: System Settings → Colors &
-Themes → Global Theme. To get the ZeroOS panels back after changing them, apply the ZeroOS global
-theme with "Use desktop layout from theme" checked (this replaces your panel changes).
+The ZeroOS global theme is applied to new accounts: Carbon Dusk, graphite with violet and cyan
+accents. Three more ZeroOS themes are installed: **Alabaster** (light), **Arctic Slate** (slate
+blue) and **Obsidian Violet**. To switch: System Settings → Colors & Themes → Global Theme, then
+pick one. Switching changes colours, panel style and window frames, never your panels. Undo: pick
+the previous theme the same way. The theme switcher in the status bar and Meta+T open this same
+page, because Plasma offers no way to switch themes without running a program (V-SH60).
+
+Window frames: a 34 px titlebar with the application's icon on the left and minimise, maximise
+and close on the right, rounded corners.
+
+To get the ZeroOS panels back after changing them, apply the "ZeroOS" global theme with "Use
+desktop layout from theme" checked (this replaces your panel changes).

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Plasma style, Obsidian Violet: Breeze shapes in the Obsidian Violet colours (zeroos-theme version 2)",
+        "Id": "ZeroOSViolet",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Obsidian Violet",
+        "Version": "0.2"
+    },
+    "X-Plasma-API": "5.0"
+}

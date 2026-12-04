@@ -3,10 +3,10 @@
     "KPlugin": {
         "Authors": [{ "Name": "ZeroOS" }],
         "Category": "",
-        "Description": "ZeroOS desktop: colours, Plasma style, wallpaper and the status bar, spine and dock layout",
+        "Description": "ZeroOS desktop: Carbon Dusk under the version 1 names, with the status bar, spine and dock layout; the default for new accounts",
         "Id": "org.zeroos.desktop",
         "License": "Apache-2.0",
         "Name": "ZeroOS",
-        "Version": "0.1"
+        "Version": "0.2"
     }
 }

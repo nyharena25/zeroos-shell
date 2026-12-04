@@ -2,11 +2,11 @@
     "KPlugin": {
         "Authors": [{ "Name": "ZeroOS" }],
         "Category": "",
-        "Description": "ZeroOS Plasma style: Breeze shapes in the ZeroOS colours",
+        "Description": "ZeroOS Plasma style: alias of Carbon Dusk, kept for existing settings (zeroos-theme version 2)",
         "Id": "ZeroOS",
         "License": "Apache-2.0",
         "Name": "ZeroOS",
-        "Version": "0.1"
+        "Version": "0.2"
     },
     "X-Plasma-API": "5.0"
 }

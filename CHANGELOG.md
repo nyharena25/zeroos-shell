@@ -6,6 +6,21 @@ moves (docs/dev/README.md, "Release").
 
 ## Unreleased
 
+### Added
+
+- Theme version 2 (`zeroos-theme.md` section 17, OS-223): four global themes, Carbon Dusk (the
+  default), Alabaster, Arctic Slate and Obsidian Violet, each with its colour scheme, Plasma style
+  and Aurorae window frames (34 px titlebar, rounded corners, application icon, − □ ×). Every text
+  colour pair reaches WCAG AA (V-SH63). `org.zeroos.desktop`, `ZeroOS.colors` and the `ZeroOS`
+  Plasma style remain as Carbon Dusk, so existing settings and the image keep working.
+- Nested-session tests `theme` (V-SH61, V-SH62) and `desktop-probes` (V-SH60, V-SH68, V-SH73,
+  V-SH88, V-SH90).
+
+### Changed
+
+- Panel thicknesses: status bar 36 px, spine 46 px, dock 48 px.
+- Kate is no longer in the dock's launchers: it is not part of ZeroOS (OS-222).
+
 ### Fixed
 
 - `dev/nested-plasma.sh` and `dev/smoke.sh` isolate `XDG_STATE_HOME` under `~/.cache/zeroos-nested/`

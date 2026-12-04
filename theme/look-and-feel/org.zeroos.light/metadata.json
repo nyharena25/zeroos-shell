@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Alabaster: light stone with charcoal ink; colours, Plasma style and window frames, no panel layout",
+        "Id": "org.zeroos.light",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Alabaster",
+        "Version": "0.2"
+    }
+}

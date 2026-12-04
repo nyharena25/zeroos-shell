@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "",
+        "Description": "ZeroOS Arctic Slate: deep slate blue with sky accents; colours, Plasma style and window frames, no panel layout",
+        "Id": "org.zeroos.nord",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Arctic Slate",
+        "Version": "0.2"
+    }
+}
