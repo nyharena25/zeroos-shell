@@ -18,7 +18,7 @@ desk() {
 # The dock's last log line for Space $1.
 last_line() { grep -a "zeroos-dock: space $1 " "$out/plasmashell.log" | tail -1 | sed 's/.*zeroos-dock: //'; }
 
-if grep -E "org\.zeroos\.dock.*(rror|is not a type|not installed)" "$out/plasmashell.log"; then
+if grep -E "org\.zeroos\.dock.*(rror|is not a type|not installed)|error when loading applet .org\.zeroos\.dock" "$out/plasmashell.log"; then
   fail "dock has QML errors in plasmashell.log"
 else
   pass "dock loads without QML errors"

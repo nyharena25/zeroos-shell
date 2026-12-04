@@ -15,7 +15,7 @@ desk() {
     org.kde.kglobalaccel.Component.invokeShortcut "string:Switch to Desktop $1"
   sleep 3
 }
-if grep -E "org\.zeroos\.spacedesk.*(rror|is not a type|not installed|not creatable)" "$out/plasmashell.log"; then
+if grep -E "org\.zeroos\.spacedesk.*(rror|is not a type|not installed|not creatable)|error when loading applet .org\.zeroos\.spacedesk" "$out/plasmashell.log"; then
   fail "spacedesk has QML errors in plasmashell.log"
 else
   pass "spacedesk loads without QML errors"

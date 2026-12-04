@@ -91,6 +91,14 @@ PlasmoidItem {
         onRegisteredChanged: if (registered) root.reload()
     }
 
+    /** Sends the connect shortcut once the popup has closed, so the window under it is active
+     *  again (OS-259). */
+    Timer {
+        id: connectLater
+        interval: 250
+        onTriggered: root.kwinShortcut("ZeroOS Toggle Group")
+    }
+
     Component.onCompleted: reload()
     // Another display's instance may have changed the file: read it again when the popup opens.
     onExpandedChanged: if (expanded) reload()
@@ -147,7 +155,7 @@ PlasmoidItem {
         PC3.Button {
             icon.name: "link"
             text: i18n("Connect or disconnect the active window")
-            onClicked: { root.expanded = false; root.kwinShortcut("ZeroOS Toggle Group"); }
+            onClicked: { root.expanded = false; connectLater.restart(); }
         }
         PC3.Label {
             Layout.fillWidth: true

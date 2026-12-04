@@ -133,7 +133,10 @@ function membersOf(w) {
 
 function toggleGroup(w) {
     w = w || workspace.activeWindow;
-    if (!w || !w.normalWindow) { return; }
+    // From the layout engine's popup the active window may still be the popup itself, which is not
+    // a normal window: use the topmost window of the Space then (OS-259).
+    if (!w || !w.normalWindow) { w = windowsHere()[0]; }
+    if (!w) { log("group: no window"); return; }
     const g = groupOf(workspace.currentDesktop), key = w.internalId.toString(), i = g.indexOf(key);
     if (i >= 0) { g.splice(i, 1); log("ungrouped " + w.resourceClass); }
     else { g.push(key); log("grouped " + w.resourceClass + " (" + g.length + ")"); }

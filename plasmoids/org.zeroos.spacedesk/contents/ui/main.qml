@@ -22,10 +22,12 @@ import org.zeroos.files
 PlasmoidItem {
     id: root
 
-    /** Index of the current Space, 0 to 4, or -1. */
+    /** Index of the current Space, 0 to 5, or -1. */
     readonly property int spaceIndex: spaces.desktopIds.indexOf(spaces.currentDesktop)
     /** What this Space shows: "home", "research", "personal", "cloud" or "none". */
     readonly property string mode: spaceIndex === 0 ? "home" : spaceIndex === 2 ? "research" : spaceIndex === 4 ? "personal" : spaceIndex === 5 ? "cloud" : "none"
+    /** RAM currently used in GiB on Home. */
+    readonly property real ramUsedGiB: (ramUsed.value || 0) / 1073741824
     /** True while a KRDC window is on the Cloud Space; the Connect card then hides (OS-252). */
     readonly property bool krdcOnCloud: {
         const cloudId = spaces.desktopIds[5];
@@ -37,9 +39,9 @@ PlasmoidItem {
         }
         return false;
     }
-    /** The current time, refreshed every 10 s while Personal is shown. */
+    /** The current time, refreshed every 10 s while Home or Personal is shown. */
     property date now: new Date()
-    /** Today's agenda occurrences (Personal). */
+    /** Today's agenda occurrences (Home / Personal). */
     property var events: []
     /** Last 60 s of CPU, RAM and temperature, one sample every 2 s, in memory only (Home). */
     property var history: ({ cpu: [], ram: [], temp: [] })
@@ -57,19 +59,26 @@ PlasmoidItem {
         { key: "history", title: i18n("History"), icon: "view-history", special: "disabled" }
     ]
 
-    /** Every Home widget (section 18.1): name, title, icon. */
+    /** Every Home widget (section 18.1): name, title, icon, monochrome outline icon key. */
     readonly property var widgetCatalog: [
-        { name: "zeroos", title: "ZeroOS", icon: "zeroos-logo" },
-        { name: "telemetry", title: i18n("System Telemetry"), icon: "speedometer" },
-        { name: "notifications", title: i18n("Notifications"), icon: "notifications" },
-        { name: "music", title: i18n("Music"), icon: "media-default-album" },
-        { name: "events", title: i18n("Events"), icon: "view-calendar-day" },
-        { name: "shortcuts", title: i18n("Shortcuts"), icon: "applications-all" },
-        { name: "notes", title: i18n("Notes"), icon: "note" },
-        { name: "weather", title: i18n("Weather"), icon: "weather-few-clouds" },
-        { name: "news", title: i18n("News"), icon: "news-subscribe" },
-        { name: "aiusage", title: i18n("AI usage"), icon: "zeroai-logo" },
-        { name: "billing", title: i18n("Cloud billing"), icon: "wallet-open" }
+        { name: "zeroos", title: "ZeroOS", icon: "zeroos-logo", wIcon: "home" },
+        { name: "telemetry", title: i18n("System Telemetry"), icon: "speedometer", wIcon: "activity" },
+        { name: "notifications", title: i18n("Notifications"), icon: "notifications", wIcon: "bell" },
+        { name: "music", title: i18n("Music"), icon: "media-default-album", wIcon: "music" },
+        { name: "events", title: i18n("Events"), icon: "view-calendar-day", wIcon: "calendar" },
+        { name: "shortcuts", title: i18n("Shortcuts"), icon: "applications-all", wIcon: "grid" },
+        { name: "notes", title: i18n("Notes"), icon: "note", wIcon: "note" },
+        { name: "weather", title: i18n("Weather"), icon: "weather-few-clouds", wIcon: "sun" },
+        { name: "news", title: i18n("News"), icon: "news-subscribe", wIcon: "globe" },
+        { name: "aiusage", title: i18n("AI usage"), icon: "zeroai-logo", wIcon: "spark" },
+        { name: "billing", title: i18n("Cloud billing"), icon: "wallet-open", wIcon: "wallet" }
+    ]
+    /** Space jump tiles inside the ZeroOS Home card. */
+    readonly property var homeSpaceTiles: [
+        { num: "02", desktop: 2, wIcon: "code" },
+        { num: "03", desktop: 3, wIcon: "research" },
+        { num: "04", desktop: 4, wIcon: "creative" },
+        { num: "05", desktop: 5, wIcon: "personal" }
     ]
     /** Names of the widgets shown on Home, from the configuration. */
     readonly property var shownWidgets: String(Plasmoid.configuration.widgets).split(",").filter(n => n.length > 0)
@@ -79,6 +88,8 @@ PlasmoidItem {
     }
     /** Name of the widget under the spotlight, or "". */
     property string spotlit: ""
+    /** Tracks whether the active spotlight already triggered Zero's walk. */
+    property string spotlitWalked: ""
     /** Applications of the Shortcuts widget: title, icon, desktop file candidates and their Space. */
     readonly property var shortcutApps: [
         { title: "Dolphin", icon: "system-file-manager", ids: ["org.kde.dolphin.desktop"], space: 1 },
@@ -92,11 +103,40 @@ PlasmoidItem {
     ]
     /** Bus name of the MPRIS player the Music widget follows, or "". */
     property string player: ""
+    /** Emitted when a spotlit card is ready so Zero walks under its horizontal centre. */
+    signal spotlightWalk(real centerX)
 
-    /** Default place of the widget at position index in the shown list: columns of three. */
+    /** Package URL of a crisp monochrome widget outline icon. */
+    function widgetIconUrl(name) {
+        return Qt.resolvedUrl("../icons/w-" + name + ".svg");
+    }
+
+    /** Subtitle shown in a Home widget's header bar. */
+    function widgetSubtitle(name) {
+        switch (name) {
+        case "zeroos": return Qt.formatDate(root.now, "ddd, MMM d");
+        case "telemetry": return i18n("Live");
+        case "notifications": return notifications.count === 0 ? i18n("All clear") : i18np("1 alert", "%1 alerts", notifications.count);
+        case "music": return root.player.length > 0 ? i18n("MPRIS") : i18n("Idle");
+        case "events": return i18n("Today");
+        case "shortcuts": return i18n("Spaces");
+        case "weather": return i18n("Local");
+        case "news": return i18n("Daily Brief");
+        case "notes": return i18n("Local");
+        case "aiusage": return i18n("Today");
+        case "billing": return i18n("This month");
+        default: return "";
+        }
+    }
+
+    /** Default place of the widget at position index in the shown list: stacked left column first,
+     *  then additional columns of three. */
     function defaultPos(index) {
-        const w = Kirigami.Units.gridUnit * 18 + 16;
-        return [16 + Math.floor(index / 3) * w, 16 + (index % 3) * 236];
+        if (index === 0) return [20, 20];
+        if (index === 1) return [20, 404];
+        const col = 1 + Math.floor((index - 2) / 3);
+        const row = (index - 2) % 3;
+        return [20 + col * 376, 20 + row * 236];
     }
 
     /** Saves a widget's position in the applet's configuration. */
@@ -124,10 +164,21 @@ PlasmoidItem {
         if (root.shownWidgets.indexOf(name) < 0) {
             root.toggleWidget(name);
         }
+        root.spotlitWalked = "";
         root.spotlit = "";   // a repeated request walks her there again
         root.spotlit = name;
         spotlightTimer.restart();
         console.log("zeroos-spacedesk: spotlight " + name);
+    }
+
+    /** Walks Zero under the given card if not already walked for the current spotlight. */
+    function walkToSpotlitCard(card) {
+        if (!card || root.spotlit.length === 0 || root.spotlitWalked === root.spotlit) {
+            return;
+        }
+        root.spotlitWalked = root.spotlit;
+        console.log("zeroos-spacedesk: spotlit " + root.spotlit + " card at " + Math.round(card.x));
+        root.spotlightWalk(card.x + card.width / 2);
     }
 
     /** Row of a launcher model for the first installed desktop file of ids, or -1. */
@@ -189,16 +240,44 @@ PlasmoidItem {
         });
     }
 
-    /** Opens Zero's overlay (Intent1.Ask with empty text, zeroai-session section 18). */
+    /** Opens ZeroAI Chat (`zeroai-app`) or falls back to Zero's Intent1.Ask if core session owns the bus. */
     function openZero() {
-        DBus.SessionBus.asyncCall({ service: "org.zeroos.zeroai.Session1", path: "/org/zeroos/zeroai/Intent",
-                                    iface: "org.zeroos.zeroai.Intent1", member: "Ask", arguments: [""] },
-                                  function() {}, function() {});
+        if (zeroaiAppWatcher.registered) {
+            DBus.SessionBus.asyncCall({ service: "org.zeroos.zeroai.App1", path: "/org/zeroos/zeroai/App1",
+                                        iface: "org.zeroos.zeroai.App1", member: "ShowMode", arguments: ["chat"] },
+                                      function() {}, function() {});
+            return;
+        }
+        for (let i = 0; i < zeroaiLauncher.count; ++i) {
+            const idx = zeroaiLauncher.makeModelIndex(i);
+            if (!zeroaiLauncher.data(idx, TaskManager.AbstractTasksModel.IsWindow)) {
+                continue;
+            }
+            const appId = String(zeroaiLauncher.data(idx, TaskManager.AbstractTasksModel.AppId) || "").toLowerCase();
+            const url = String(zeroaiLauncher.data(idx, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon) || "").toLowerCase();
+            if (appId.indexOf("zeroai") >= 0 || url.indexOf("zeroai") >= 0) {
+                zeroaiLauncher.requestActivate(idx);
+                return;
+            }
+        }
+        for (let i = 0; i < zeroaiLauncher.count; ++i) {
+            const idx = zeroaiLauncher.makeModelIndex(i);
+            if (zeroaiLauncher.data(idx, TaskManager.AbstractTasksModel.IsLauncher)
+                && String(zeroaiLauncher.data(idx, TaskManager.AbstractTasksModel.AppId) || "").length > 0) {
+                zeroaiLauncher.requestNewInstance(idx);
+                return;
+            }
+        }
+        if (sessionWatcher.registered) {
+            DBus.SessionBus.asyncCall({ service: "org.zeroos.zeroai.Session1", path: "/org/zeroos/zeroai/Intent",
+                                        iface: "org.zeroos.zeroai.Intent1", member: "Ask", arguments: [""] },
+                                      function() {}, function() {});
+        }
     }
 
     /** Opens the Today hub through Plasma's "activate widget" shortcut, as Meta+W does. */
     function openToday() {
-        const script = 'var p=panels().filter(function(p){return p.location=="bottom"})[0];'
+        const script = 'var p=panels().filter(function(p){return p.location=="bottom"&&p.widgets("org.zeroos.today").length})[0];'
                      + 'var w=p?p.widgets("org.zeroos.today")[0]:null; print(w?w.id:"")';
         DBus.SessionBus.asyncCall({ service: "org.kde.plasmashell", path: "/PlasmaShell", iface: "org.kde.PlasmaShell",
                                     member: "evaluateScript", arguments: [script] }, function(reply) {
@@ -304,7 +383,7 @@ PlasmoidItem {
             if (name.length > 0) root.spotlight(name);
         }
     }
-    Timer { id: spotlightTimer; interval: 6000; onTriggered: root.spotlit = "" }
+    Timer { id: spotlightTimer; interval: 6000; onTriggered: { root.spotlit = ""; root.spotlitWalked = ""; } }
     Timer { interval: 10000; running: root.mode === "home"; repeat: true; onTriggered: { root.now = new Date(); root.findPlayer(); } }
 
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
@@ -363,6 +442,7 @@ PlasmoidItem {
     // Sensors are read only while Home is shown (design section 5).
     Sensors.Sensor { id: cpu; sensorId: root.mode === "home" ? "cpu/all/usage" : ""; updateRateLimit: 2000 }
     Sensors.Sensor { id: ram; sensorId: root.mode === "home" ? "memory/physical/usedPercent" : ""; updateRateLimit: 2000 }
+    Sensors.Sensor { id: ramUsed; sensorId: root.mode === "home" ? "memory/physical/used" : ""; updateRateLimit: 2000 }
     Sensors.Sensor { id: temp; sensorId: root.mode === "home" ? "cpu/all/maximumTemperature" : ""; updateRateLimit: 2000 }
     DBus.Properties {
         id: gpu
@@ -375,6 +455,20 @@ PlasmoidItem {
         id: sessionWatcher
         busType: DBus.BusType.Session
         watchedService: "org.zeroos.zeroai.Session1"
+    }
+    DBus.DBusServiceWatcher {
+        id: zeroaiAppWatcher
+        busType: DBus.BusType.Session
+        watchedService: "org.zeroos.zeroai.App1"
+    }
+    TaskManager.TasksModel {
+        id: zeroaiLauncher
+        filterByVirtualDesktop: false
+        filterByActivity: false
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        separateLaunchers: true
+        launchInPlace: false
+        launcherList: ["applications:org.zeroos.zeroai.app.desktop"]
     }
     Timer { interval: 2000; running: root.mode === "home"; repeat: true; triggeredOnStart: true; onTriggered: root.sample() }
     Timer { interval: 10000; running: root.mode === "personal"; repeat: true; onTriggered: root.now = new Date() }
@@ -414,7 +508,7 @@ PlasmoidItem {
         }
     }
 
-    /** One telemetry row: name, bar, a 60 s line and the value. */
+    /** One telemetry row matching the template: label, 60 s area sparkline, gradient bar, value. */
     component TelemetryRow: RowLayout {
         id: tr
         /** Name, for example "CPU". */
@@ -427,37 +521,84 @@ PlasmoidItem {
         property var samples: []
         /** Value at the top of the line. */
         property real maximum: 100
+        /** Sparkline stroke and translucent area fill colour. */
+        property color accentColor: "#a78bfa"
+        /** Left colour of the horizontal meter gradient. */
+        property color barStartColor: "#8b5cf6"
+        /** Right colour of the horizontal meter gradient. */
+        property color barEndColor: "#22d3ee"
+        /** Text colour for the numeric readout. */
+        property color valueColor: Kirigami.Theme.textColor
         Layout.fillWidth: true
-        PC3.Label { text: tr.label; opacity: 0.7; Layout.preferredWidth: Kirigami.Units.gridUnit * 3 }
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 6
-            radius: 3
-            color: Qt.alpha(Kirigami.Theme.textColor, 0.10)
-            Rectangle { width: parent.width * Math.max(0, Math.min(1, tr.fraction)); height: parent.height; radius: 3; color: Kirigami.Theme.highlightColor }
+        spacing: 10
+
+        PC3.Label {
+            text: tr.label
+            font.pixelSize: 11
+            opacity: 0.65
+            Layout.preferredWidth: 42
         }
+
         Canvas {
             id: line
-            Layout.preferredWidth: Kirigami.Units.gridUnit * 4
-            Layout.preferredHeight: Kirigami.Units.gridUnit
+            Layout.preferredWidth: 52
+            Layout.preferredHeight: 16
             Connections { target: root; function onHistoryChanged() { line.requestPaint(); } }
             onPaint: {
                 const ctx = getContext("2d");
                 const s = tr.samples || [];
                 ctx.reset();
                 if (s.length < 2) return;
-                ctx.strokeStyle = Kirigami.Theme.highlightColor;
-                ctx.lineWidth = 1.2;
+                const pts = s.map((v, i) => ({
+                    x: (30 - s.length + i) * (width - 1) / 29,
+                    y: height - 1.5 - Math.max(0, Math.min(1, v / tr.maximum)) * (height - 3)
+                }));
                 ctx.beginPath();
-                s.forEach((v, i) => {
-                    const x = (30 - s.length + i) * (width - 1) / 29;
-                    const y = height - 1 - Math.max(0, Math.min(1, v / tr.maximum)) * (height - 2);
-                    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-                });
+                ctx.moveTo(pts[0].x, height);
+                pts.forEach(p => ctx.lineTo(p.x, p.y));
+                ctx.lineTo(pts[pts.length - 1].x, height);
+                ctx.closePath();
+                const grad = ctx.createLinearGradient(0, 0, 0, height);
+                grad.addColorStop(0, Qt.alpha(tr.accentColor, 0.28));
+                grad.addColorStop(1, Qt.alpha(tr.accentColor, 0.0));
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.strokeStyle = tr.accentColor;
+                ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                pts.forEach((p, i) => { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
                 ctx.stroke();
             }
         }
-        PC3.Label { text: tr.value; font.features: { "tnum": 1 }; Layout.preferredWidth: Kirigami.Units.gridUnit * 3; horizontalAlignment: Text.AlignRight }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.preferredHeight: 6
+            radius: 3
+            color: Qt.alpha(Kirigami.Theme.textColor, 0.10)
+            Rectangle {
+                width: parent.width * Math.max(0, Math.min(1, tr.fraction))
+                height: parent.height
+                radius: 3
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: tr.barStartColor }
+                    GradientStop { position: 1.0; color: tr.barEndColor }
+                }
+            }
+        }
+
+        PC3.Label {
+            text: tr.value
+            font.family: "monospace"
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            font.features: { "tnum": 1 }
+            color: tr.valueColor
+            Layout.preferredWidth: 52
+            horizontalAlignment: Text.AlignRight
+        }
     }
 
     fullRepresentation: Item {
@@ -465,7 +606,7 @@ PlasmoidItem {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 20
         Layout.minimumHeight: Kirigami.Units.gridUnit * 20
 
-        // Home: Zero's 3D stage under glass widgets the owner drags (section 18, OS-255).
+        // Home: Zero's 3D stage under semi-transparent glass widgets the owner drags (section 18, OS-255).
         Item {
             id: home
             anchors.fill: parent
@@ -476,10 +617,10 @@ PlasmoidItem {
                 target: root
                 function onSpotlitChanged() {
                     const card = root.spotlit.length > 0 ? cardRepeater.cardFor(root.spotlit) : null;
-                    if (card) console.log("zeroos-spacedesk: spotlit " + root.spotlit + " card at " + Math.round(card.x));
-                    if (card) {
-                        stage.walkUnder(card.x + card.width / 2);
-                    }
+                    root.walkToSpotlitCard(card);
+                }
+                function onSpotlightWalk(cx) {
+                    stage.walkUnder(cx);
                 }
             }
 
@@ -501,6 +642,11 @@ PlasmoidItem {
                     }
                     return null;
                 }
+                onItemAdded: (idx, item) => {
+                    if (item && item.name === root.spotlit) {
+                        root.walkToSpotlitCard(item);
+                    }
+                }
                 model: root.widgetCatalog.filter(w => root.shownWidgets.indexOf(w.name) >= 0)
                 delegate: GlassCard {
                     id: card
@@ -509,11 +655,14 @@ PlasmoidItem {
                     readonly property var saved: root.positions[modelData.name] || root.defaultPos(index)
                     name: modelData.name
                     title: modelData.title
+                    subtitle: root.widgetSubtitle(modelData.name)
                     iconName: modelData.icon
+                    iconSource: root.widgetIconUrl(modelData.wIcon)
                     spotlit: root.spotlit === modelData.name
                     x: Math.min(saved[0], Math.max(0, home.width - width))
                     y: Math.min(saved[1], Math.max(0, home.height - height))
                     onMoved: (nx, ny) => root.savePos(card.name, nx, ny)
+                    onClosed: root.toggleWidget(card.name)
                     Loader {
                         Layout.fillWidth: true
                         sourceComponent: ({ zeroos: zeroosW, telemetry: telemetryW, notifications: notificationsW,
@@ -525,32 +674,55 @@ PlasmoidItem {
 
             // Control strip, bottom right (section 18.2).
             Rectangle {
-                anchors { right: parent.right; bottom: parent.bottom; margins: Kirigami.Units.largeSpacing }
-                width: strip.implicitWidth + Kirigami.Units.largeSpacing * 2
-                height: strip.implicitHeight + Kirigami.Units.smallSpacing * 2
-                radius: height / 2
-                color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.6)
-                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.16)
+                anchors { right: parent.right; bottom: parent.bottom; margins: 14 }
+                width: strip.implicitWidth + 20
+                height: 34
+                radius: 11
+                color: Qt.alpha(Kirigami.Theme.backgroundColor, 0.56)
+                border.width: 1
+                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.14)
                 z: 200
                 RowLayout {
                     id: strip
                     anchors.centerIn: parent
-                    Rectangle { Layout.preferredWidth: 8; Layout.preferredHeight: 8; radius: 4; color: stage.walking ? Kirigami.Theme.highlightColor : Kirigami.Theme.positiveTextColor }
-                    PC3.Label { text: "Zero · " + stage.stateText }
+                    spacing: 4
+                    Rectangle {
+                        Layout.preferredWidth: 7
+                        Layout.preferredHeight: 7
+                        radius: 3.5
+                        color: stage.walking ? "#a78bfa" : "#34d399"
+                    }
+                    PC3.Label {
+                        text: "Zero · " + stage.stateText
+                        font.pixelSize: 12
+                        font.weight: Font.Medium
+                        Layout.rightMargin: 4
+                    }
                     PC3.ToolButton {
                         text: Plasmoid.configuration.roam ? i18n("Pause Roam") : i18n("Roam")
                         icon.name: Plasmoid.configuration.roam ? "media-playback-pause" : "media-playback-start"
+                        font.pixelSize: 11
                         onClicked: Plasmoid.configuration.roam = !Plasmoid.configuration.roam
                     }
-                    PC3.ToolButton { text: i18n("Center"); icon.name: "zoom-fit-best"; onClicked: stage.center() }
                     PC3.ToolButton {
-                        text: i18n("Mini"); icon.name: "zoom-out"; checkable: true
+                        text: i18n("Center")
+                        icon.name: "zoom-fit-best"
+                        font.pixelSize: 11
+                        onClicked: stage.center()
+                    }
+                    PC3.ToolButton {
+                        text: i18n("Mini")
+                        icon.name: "zoom-out"
+                        font.pixelSize: 11
+                        checkable: true
                         checked: Plasmoid.configuration.mini
                         onClicked: Plasmoid.configuration.mini = checked
                     }
                     PC3.ToolButton {
                         id: addButton
-                        text: i18n("Widgets"); icon.name: "list-add"
+                        text: i18n("Widgets")
+                        icon.name: "list-add"
+                        font.pixelSize: 11
                         onClicked: widgetMenu.popup(addButton, 0, -widgetMenu.implicitHeight)
                     }
                 }
@@ -573,29 +745,186 @@ PlasmoidItem {
             Component {
                 id: zeroosW
                 ColumnLayout {
-                    PC3.Label { text: i18n("ZeroOS Ready"); font.pixelSize: Kirigami.Theme.defaultFont.pixelSize * 1.3; font.bold: true }
-                    PC3.Button {
-                        text: sessionWatcher.registered ? i18n("Ask ZeroAI") : i18n("ZeroAI is not running yet")
-                        icon.name: "zeroai-logo"
-                        enabled: sessionWatcher.registered
-                        onClicked: root.openZero()
+                    spacing: 10
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            PC3.Label {
+                                text: i18n("ZeroOS Ready")
+                                font.pixelSize: 16
+                                font.bold: true
+                            }
+                            PC3.Label {
+                                text: sessionWatcher.registered
+                                    ? i18n("Local core · active")
+                                    : i18n("Local core · standby")
+                                font.pixelSize: 11
+                                opacity: 0.6
+                            }
+                        }
+                        Rectangle {
+                            implicitWidth: zeroBtnRow.implicitWidth + 22
+                            implicitHeight: 30
+                            radius: 8
+                            opacity: sessionWatcher.registered ? (zeroBtnArea.containsMouse ? 1.0 : 0.94) : 0.68
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+                                GradientStop { position: 0.0; color: "#8b5cf6" }
+                                GradientStop { position: 1.0; color: "#7c3aed" }
+                            }
+                            RowLayout {
+                                id: zeroBtnRow
+                                anchors.centerIn: parent
+                                spacing: 6
+                                Kirigami.Icon {
+                                    source: root.widgetIconUrl("spark")
+                                    isMask: true
+                                    color: "#ffffff"
+                                    Layout.preferredWidth: 13
+                                    Layout.preferredHeight: 13
+                                }
+                                PC3.Label {
+                                    text: "ZeroAI"
+                                    color: "#ffffff"
+                                    font.pixelSize: 12
+                                    font.bold: true
+                                }
+                            }
+                            MouseArea {
+                                id: zeroBtnArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: sessionWatcher.registered ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                enabled: sessionWatcher.registered
+                                onClicked: root.openZero()
+                            }
+                            PC3.ToolTip.visible: zeroBtnArea.containsMouse && !sessionWatcher.registered
+                            PC3.ToolTip.text: i18n("ZeroAI is not running yet")
+                        }
                     }
-                    PC3.Label { text: i18n("Tasks"); opacity: 0.7 }
-                    Repeater {
-                        model: Tasks.tasks.filter(t => !t.done).slice(0, 3)
-                        delegate: PC3.Label { required property var modelData; text: "• " + modelData.text; elide: Text.ElideRight; Layout.fillWidth: true }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Repeater {
+                            model: Tasks.tasks.filter(t => !t.done).slice(0, 3)
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                implicitHeight: 34
+                                radius: 8
+                                color: Qt.alpha(Kirigami.Theme.textColor, 0.04)
+                                border.width: 1
+                                border.color: Qt.alpha(Kirigami.Theme.textColor, 0.09)
+                                RowLayout {
+                                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                                    spacing: 8
+                                    PC3.Label {
+                                        text: modelData.text
+                                        font.pixelSize: 12
+                                        elide: Text.ElideRight
+                                        Layout.fillWidth: true
+                                    }
+                                    PC3.Label {
+                                        text: i18n("Task")
+                                        font.pixelSize: 11
+                                        color: Kirigami.Theme.highlightColor
+                                        opacity: 0.85
+                                    }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            visible: Tasks.tasks.filter(t => !t.done).length === 0
+                            Layout.fillWidth: true
+                            implicitHeight: 34
+                            radius: 8
+                            color: Qt.alpha(Kirigami.Theme.textColor, 0.04)
+                            border.width: 1
+                            border.color: Qt.alpha(Kirigami.Theme.textColor, 0.09)
+                            RowLayout {
+                                anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                                PC3.Label {
+                                    text: i18n("No open tasks")
+                                    font.pixelSize: 12
+                                    opacity: 0.62
+                                    Layout.fillWidth: true
+                                }
+                                PC3.Label {
+                                    text: i18n("Today")
+                                    font.pixelSize: 11
+                                    color: Kirigami.Theme.highlightColor
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.openToday()
+                                    }
+                                }
+                            }
+                        }
                     }
-                    PC3.Label { visible: Tasks.tasks.filter(t => !t.done).length === 0; text: i18n("No open tasks"); opacity: 0.6 }
+
                     GridLayout {
                         columns: 2
+                        columnSpacing: 8
+                        rowSpacing: 8
                         Layout.fillWidth: true
                         Repeater {
-                            model: [1, 2, 3, 4]
-                            delegate: PC3.Button {
-                                required property int modelData
+                            model: root.homeSpaceTiles
+                            delegate: Rectangle {
+                                id: spaceTile
+                                required property var modelData
                                 Layout.fillWidth: true
-                                text: (modelData + 1) + " / " + (spaces.desktopNames[modelData] || "")
-                                onClicked: root.kwinShortcut("Switch to Desktop " + (modelData + 1))
+                                implicitHeight: 54
+                                radius: 10
+                                color: tileArea.containsMouse
+                                    ? Qt.alpha(Kirigami.Theme.highlightColor, 0.14)
+                                    : Qt.alpha(Kirigami.Theme.textColor, 0.04)
+                                border.width: 1
+                                border.color: tileArea.containsMouse
+                                    ? Kirigami.Theme.highlightColor
+                                    : Qt.alpha(Kirigami.Theme.textColor, 0.09)
+                                Behavior on color { ColorAnimation { duration: 140 } }
+                                Behavior on border.color { ColorAnimation { duration: 140 } }
+
+                                RowLayout {
+                                    anchors { fill: parent; leftMargin: 12; rightMargin: 10 }
+                                    spacing: 10
+                                    Kirigami.Icon {
+                                        source: root.widgetIconUrl(spaceTile.modelData.wIcon)
+                                        isMask: true
+                                        color: Kirigami.Theme.highlightColor
+                                        Layout.preferredWidth: 16
+                                        Layout.preferredHeight: 16
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 1
+                                        PC3.Label {
+                                            text: spaces.desktopNames[spaceTile.modelData.desktop - 1] || ""
+                                            font.pixelSize: 12
+                                            font.weight: Font.DemiBold
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        PC3.Label {
+                                            text: spaceTile.modelData.num
+                                            font.family: "monospace"
+                                            font.pixelSize: 10
+                                            opacity: 0.55
+                                        }
+                                    }
+                                }
+                                MouseArea {
+                                    id: tileArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.kwinShortcut("Switch to Desktop " + spaceTile.modelData.desktop)
+                                }
                             }
                         }
                     }
@@ -604,49 +933,132 @@ PlasmoidItem {
             Component {
                 id: telemetryW
                 ColumnLayout {
-                    TelemetryRow { label: i18n("CPU"); value: Math.round(cpu.value || 0) + " %"; fraction: (cpu.value || 0) / 100; samples: root.history.cpu }
-                    TelemetryRow { label: i18n("RAM"); value: Math.round(ram.value || 0) + " %"; fraction: (ram.value || 0) / 100; samples: root.history.ram }
+                    spacing: 10
+                    TelemetryRow {
+                        label: "CPU"
+                        value: Math.round(cpu.value || 0) + "%"
+                        fraction: (cpu.value || 0) / 100
+                        samples: root.history.cpu
+                        accentColor: "#a78bfa"
+                        barStartColor: "#8b5cf6"
+                        barEndColor: "#22d3ee"
+                    }
+                    TelemetryRow {
+                        label: "RAM"
+                        value: root.ramUsedGiB > 0 ? root.ramUsedGiB.toFixed(1) + "G" : Math.round(ram.value || 0) + "%"
+                        fraction: (ram.value || 0) / 100
+                        samples: root.history.ram
+                        accentColor: "#c084fc"
+                        barStartColor: "#8b5cf6"
+                        barEndColor: "#22d3ee"
+                    }
                     TelemetryRow {
                         /** The GPU helper's state. */
                         readonly property string gpuState: String(root.unwrap(gpu.properties.State, "unknown"))
-                        label: i18n("GPU")
-                        value: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) + " %"
-                             : gpuState === "asleep" ? i18n("asleep") : "—"
-                        fraction: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) / 100 : 0
+                        label: "GPU"
+                        value: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) + "%"
+                             : gpuState === "asleep" ? "D3cold" : "—"
+                        fraction: gpuState === "active" ? root.unwrap(gpu.properties.UtilizationPercent, 0) / 100 : 0.03
+                        accentColor: gpuState === "active" ? "#22d3ee" : "#34d399"
+                        barStartColor: gpuState === "active" ? "#8b5cf6" : "#34d399"
+                        barEndColor: gpuState === "active" ? "#22d3ee" : "#34d399"
+                        valueColor: gpuState === "asleep" ? "#34d399" : (gpuState === "active" ? "#67e8f9" : Kirigami.Theme.textColor)
                     }
-                    TelemetryRow { label: i18n("Temp"); value: temp.value ? Math.round(temp.value) + " °C" : "—"; fraction: (temp.value || 0) / 100; samples: root.history.temp }
-                    PC3.Label {
+                    TelemetryRow {
+                        readonly property bool warm: (temp.value || 0) >= 75
+                        label: "TEMP"
+                        value: temp.value ? Math.round(temp.value) + "°C" : "—"
+                        fraction: (temp.value || 0) / 100
+                        samples: root.history.temp
+                        accentColor: warm ? "#fbbf24" : "#22d3ee"
+                        barStartColor: "#22d3ee"
+                        barEndColor: warm ? "#fbbf24" : "#38bdf8"
+                        valueColor: temp.value ? (warm ? "#fbbf24" : "#67e8f9") : Kirigami.Theme.textColor
+                    }
+                    Rectangle {
                         Layout.fillWidth: true
-                        wrapMode: Text.Wrap
-                        opacity: 0.6
-                        font: Kirigami.Theme.smallFont
-                        text: Health.available
-                              ? i18n("Health %1 · root disk %2 %", String(Health.report.status !== undefined ? Health.report.status : i18n("unknown")),
-                                     String(Health.report.root_used_pct !== undefined ? Health.report.root_used_pct : i18n("unknown")))
-                              : i18n("Health report: unknown")
+                        Layout.preferredHeight: 1
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.09)
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Rectangle {
+                            Layout.preferredWidth: 6
+                            Layout.preferredHeight: 6
+                            radius: 3
+                            color: Health.available ? "#34d399" : Qt.alpha(Kirigami.Theme.textColor, 0.4)
+                        }
+                        PC3.Label {
+                            Layout.fillWidth: true
+                            elide: Text.ElideRight
+                            opacity: 0.65
+                            font.pixelSize: 11
+                            text: Health.available
+                                  ? i18n("Health %1 · Root %2%",
+                                         String(Health.report.status !== undefined ? Health.report.status : i18n("ok")),
+                                         String(Health.report.root_used_pct !== undefined ? Health.report.root_used_pct : "—"))
+                                  : i18n("Health report · standby")
+                        }
                     }
                 }
             }
+            // Every widget below follows the ZeroOS card (OS-259): a WHero headline with its accent
+            // action, then WTile rows. Values without a source say so; nothing is sample data (OS-255).
             Component {
                 id: notificationsW
                 ColumnLayout {
-                    RowLayout {
-                        PC3.Label { text: notifications.count === 0 ? i18n("All clear") : i18np("1 notification", "%1 notifications", notifications.count); opacity: 0.7; Layout.fillWidth: true }
-                        PC3.ToolButton { text: i18n("Clear"); enabled: notifications.count > 0; onClicked: notifications.clear(NotificationManager.Notifications.ClearExpired) }
+                    spacing: 8
+                    WHero {
+                        title: notifications.count === 0 ? i18n("All clear") : i18np("1 notification", "%1 notifications", notifications.count)
+                        subtitle: notifications.count === 0 ? i18n("Nothing waiting for you") : i18n("Newest first")
+                        action: i18n("Clear")
+                        actionIcon: root.widgetIconUrl("close")
+                        actionEnabled: notifications.count > 0
+                        disabledTip: i18n("Nothing to clear")
+                        onTriggered: notifications.clear(NotificationManager.Notifications.ClearExpired)
+                    }
+                    WTile {
+                        visible: notifications.count === 0
+                        clickable: true
+                        onClicked: root.openToday()
+                        PC3.Label { text: i18n("No new notifications"); font.pixelSize: 12; opacity: 0.62; Layout.fillWidth: true }
+                        PC3.Label { text: i18n("Today"); font.pixelSize: 11; color: Kirigami.Theme.highlightColor }
                     }
                     Repeater {
                         model: notifications
-                        delegate: RowLayout {
+                        delegate: WTile {
                             id: hnote
                             required property var model
                             required property int index
-                            Layout.fillWidth: true
-                            PC3.Label {
-                                text: (hnote.model.summary || "") + (hnote.model.body ? " · " + String(hnote.model.body).replace(/<[^>]*>/g, "").trim() : "")
-                                elide: Text.ElideRight
+                            visible: index < 4
+                            Rectangle { Layout.preferredWidth: 6; Layout.preferredHeight: 6; radius: 3; color: "#34d399" }
+                            ColumnLayout {
+                                spacing: 0
                                 Layout.fillWidth: true
+                                PC3.Label { text: hnote.model.summary || hnote.model.applicationName || ""; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                                PC3.Label {
+                                    visible: text.length > 0
+                                    text: String(hnote.model.body || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim()
+                                    font.pixelSize: 11; opacity: 0.62; elide: Text.ElideRight; Layout.fillWidth: true
+                                }
                             }
-                            PC3.ToolButton { icon.name: "window-close"; onClicked: notifications.close(notifications.index(hnote.index, 0)) }
+                            Kirigami.Icon {
+                                source: root.widgetIconUrl("close")
+                                isMask: true
+                                color: Kirigami.Theme.textColor
+                                opacity: hCloseArea.containsMouse ? 0.95 : 0.5
+                                Layout.preferredWidth: 10
+                                Layout.preferredHeight: 10
+                                MouseArea {
+                                    id: hCloseArea
+                                    anchors.fill: parent
+                                    anchors.margins: -6
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: notifications.close(notifications.index(hnote.index, 0))
+                                }
+                            }
                         }
                     }
                 }
@@ -654,127 +1066,274 @@ PlasmoidItem {
             Component {
                 id: musicW
                 ColumnLayout {
-                    PC3.Label { visible: root.player.length === 0; text: i18n("Nothing playing"); opacity: 0.7 }
+                    id: musicCol
+                    spacing: 8
+                    /** True while a media player is on the bus. */
+                    readonly property bool hasPlayer: root.player.length > 0
+                    /** True while the player is playing. */
+                    readonly property bool playing: String(root.unwrap(mpris.properties.PlaybackStatus, "")) === "Playing"
                     RowLayout {
-                        visible: root.player.length > 0
                         Layout.fillWidth: true
-                        Image {
-                            Layout.preferredWidth: Kirigami.Units.gridUnit * 3
-                            Layout.preferredHeight: Layout.preferredWidth
-                            source: root.meta("mpris:artUrl", "")
-                            fillMode: Image.PreserveAspectCrop
-                            visible: status === Image.Ready
+                        spacing: 10
+                        Rectangle {
+                            Layout.preferredWidth: 46
+                            Layout.preferredHeight: 46
+                            radius: 10
+                            clip: true
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#8b5cf6" }
+                                GradientStop { position: 1.0; color: "#22d3ee" }
+                            }
+                            Kirigami.Icon {
+                                anchors.centerIn: parent
+                                visible: wArt.status !== Image.Ready
+                                source: root.widgetIconUrl("music")
+                                isMask: true
+                                color: "#ffffff"
+                                width: 18; height: 18
+                            }
+                            Image {
+                                id: wArt
+                                anchors.fill: parent
+                                source: musicCol.hasPlayer ? root.meta("mpris:artUrl", "") : ""
+                                fillMode: Image.PreserveAspectCrop
+                                visible: status === Image.Ready
+                            }
                         }
-                        ColumnLayout {
-                            spacing: 0
-                            Layout.fillWidth: true
-                            PC3.Label { text: root.meta("xesam:title", i18n("Unknown title")); font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
-                            PC3.Label { text: root.meta("xesam:artist", ""); opacity: 0.7; elide: Text.ElideRight; Layout.fillWidth: true }
+                        WHero {
+                            title: musicCol.hasPlayer ? root.meta("xesam:title", i18n("Unknown title")) : i18n("Nothing playing")
+                            subtitle: musicCol.hasPlayer ? (root.meta("xesam:artist", "") || i18n("Unknown artist")) : i18n("Start any media player")
                         }
                     }
                     RowLayout {
-                        Layout.alignment: Qt.AlignHCenter
-                        enabled: root.player.length > 0
-                        PC3.ToolButton { icon.name: "media-skip-backward"; onClicked: root.playerCommand("Previous") }
-                        PC3.ToolButton {
-                            icon.name: String(root.unwrap(mpris.properties.PlaybackStatus, "")) === "Playing" ? "media-playback-pause" : "media-playback-start"
-                            onClicked: root.playerCommand("PlayPause")
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Repeater {
+                            model: [
+                                { icon: "media-skip-backward", cmd: "Previous", tip: i18n("Previous") },
+                                { icon: "media-playback-start", cmd: "PlayPause", tip: i18n("Play or pause") },
+                                { icon: "media-skip-forward", cmd: "Next", tip: i18n("Next") }
+                            ]
+                            delegate: WTile {
+                                id: ctl
+                                required property var modelData
+                                implicitHeight: 38
+                                clickable: root.player.length > 0
+                                opacity: clickable ? 1 : 0.45
+                                onClicked: root.playerCommand(modelData.cmd)
+                                Item { Layout.fillWidth: true }
+                                Kirigami.Icon {
+                                    source: ctl.modelData.cmd === "PlayPause" && String(root.unwrap(mpris.properties.PlaybackStatus, "")) === "Playing"
+                                            ? "media-playback-pause" : ctl.modelData.icon
+                                    Layout.preferredWidth: 18
+                                    Layout.preferredHeight: 18
+                                }
+                                Item { Layout.fillWidth: true }
+                                PC3.ToolTip.text: ctl.modelData.tip
+                            }
                         }
-                        PC3.ToolButton { icon.name: "media-skip-forward"; onClicked: root.playerCommand("Next") }
                     }
                 }
             }
             Component {
                 id: eventsW
                 ColumnLayout {
-                    PC3.Label {
-                        visible: !Agenda.available
-                        text: i18n("No calendar. Export your calendar to ~/.local/share/zeroos/agenda.ics")
-                        wrapMode: Text.Wrap; Layout.fillWidth: true; opacity: 0.7
+                    spacing: 8
+                    WHero {
+                        title: !Agenda.available ? i18n("No calendar") : root.events.length === 0 ? i18n("Nothing today") : i18np("1 event today", "%1 events today", root.events.length)
+                        subtitle: root.nextUp().length > 0 ? i18n("Next: %1", root.nextUp()) : Qt.formatDate(root.now, "dddd d MMMM")
+                        action: i18n("Agenda")
+                        actionIcon: root.widgetIconUrl("calendar")
+                        onTriggered: root.openToday()
                     }
-                    PC3.Label { visible: Agenda.available && root.events.length === 0; text: i18n("Nothing today"); opacity: 0.7 }
-                    Repeater {
-                        model: root.events.slice(0, 5)
-                        delegate: RowLayout {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            PC3.Label { text: modelData.allDay ? i18n("All day") : Qt.formatTime(modelData.start, Qt.locale().timeFormat(Locale.ShortFormat)); opacity: 0.7; Layout.preferredWidth: Kirigami.Units.gridUnit * 4 }
-                            PC3.Label { text: modelData.title; elide: Text.ElideRight; Layout.fillWidth: true }
+                    WTile {
+                        visible: !Agenda.available
+                        PC3.Label {
+                            text: i18n("Export your calendar to ~/.local/share/zeroos/agenda.ics")
+                            wrapMode: Text.Wrap; font.pixelSize: 12; opacity: 0.62; Layout.fillWidth: true
                         }
                     }
-                    PC3.Label { visible: root.nextUp().length > 0; text: root.nextUp(); color: Kirigami.Theme.highlightColor }
+                    Repeater {
+                        model: root.events.slice(0, 5)
+                        delegate: WTile {
+                            required property var modelData
+                            PC3.Label {
+                                text: modelData.allDay ? i18n("All day") : Qt.formatTime(modelData.start, Qt.locale().timeFormat(Locale.ShortFormat))
+                                font.family: "monospace"; font.pixelSize: 11; color: Kirigami.Theme.highlightColor
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 3.6
+                            }
+                            PC3.Label { text: modelData.title; font.pixelSize: 12; elide: Text.ElideRight; Layout.fillWidth: true }
+                        }
+                    }
                 }
             }
             Component {
                 id: shortcutsW
-                GridLayout {
-                    columns: 4
-                    Repeater {
-                        model: root.shortcutApps
-                        delegate: PC3.ToolButton {
-                            id: sc
-                            required property var modelData
-                            readonly property bool installed: homeLaunchers.count >= 0 && root.rowIn(homeLaunchers, modelData.ids) >= 0
-                            Layout.fillWidth: true
-                            enabled: installed
-                            opacity: installed ? 1 : 0.4
-                            display: PC3.AbstractButton.TextUnderIcon
-                            icon.name: modelData.icon
-                            text: modelData.title
-                            PC3.ToolTip.text: installed ? i18n("Open in %1 / %2", modelData.space, spaces.desktopNames[modelData.space - 1] || "")
-                                                        : i18n("%1 is not installed", modelData.title)
-                            PC3.ToolTip.visible: hovered
-                            onClicked: root.openInSpace(modelData)
+                ColumnLayout {
+                    spacing: 8
+                    /** Number of installed shortcut applications. */
+                    readonly property int ready: homeLaunchers.count >= 0 ? root.shortcutApps.filter(a => root.rowIn(homeLaunchers, a.ids) >= 0).length : 0
+                    id: shortcutsCol
+                    WHero {
+                        title: i18np("1 app ready", "%1 apps ready", shortcutsCol.ready)
+                        subtitle: i18n("Each opens on its own Space")
+                    }
+                    GridLayout {
+                        columns: 2
+                        columnSpacing: 8
+                        rowSpacing: 8
+                        Layout.fillWidth: true
+                        Repeater {
+                            model: root.shortcutApps
+                            delegate: WTile {
+                                id: sc
+                                required property var modelData
+                                readonly property bool installed: homeLaunchers.count >= 0 && root.rowIn(homeLaunchers, modelData.ids) >= 0
+                                implicitHeight: 48
+                                clickable: installed
+                                opacity: installed ? 1 : 0.45
+                                onClicked: root.openInSpace(modelData)
+                                Kirigami.Icon { source: sc.modelData.icon; Layout.preferredWidth: 20; Layout.preferredHeight: 20 }
+                                ColumnLayout {
+                                    spacing: 1
+                                    Layout.fillWidth: true
+                                    PC3.Label { text: sc.modelData.title; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.fillWidth: true }
+                                    PC3.Label {
+                                        text: sc.installed ? "0" + sc.modelData.space + " · " + (spaces.desktopNames[sc.modelData.space - 1] || "") : i18n("Not installed")
+                                        font.family: sc.installed ? "monospace" : ""; font.pixelSize: 10; opacity: 0.55
+                                        elide: Text.ElideRight; Layout.fillWidth: true
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
             Component {
                 id: notesW
-                PC3.TextArea {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Kirigami.Units.gridUnit * 6
-                    wrapMode: TextEdit.Wrap
-                    placeholderText: i18n("Important notes…")
-                    text: Plasmoid.configuration.notes
-                    onTextChanged: notesSave.restart()
-                    Timer { id: notesSave; interval: 800; onTriggered: Plasmoid.configuration.notes = parent.text }
+                ColumnLayout {
+                    spacing: 8
+                    WHero {
+                        title: Plasmoid.configuration.notes.length > 0 ? i18np("1 line", "%1 lines", String(Plasmoid.configuration.notes).split("\n").length) : i18n("Empty note")
+                        subtitle: i18n("Saved on this computer as you type")
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Kirigami.Units.gridUnit * 6
+                        radius: 10
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.04)
+                        border.width: 1
+                        border.color: noteArea.activeFocus ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.09)
+                        PC3.TextArea {
+                            id: noteArea
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            wrapMode: TextEdit.Wrap
+                            placeholderText: i18n("Important notes…")
+                            text: Plasmoid.configuration.notes
+                            background: null
+                            onTextChanged: notesSave.restart()
+                            Timer { id: notesSave; interval: 800; onTriggered: Plasmoid.configuration.notes = noteArea.text }
+                        }
+                    }
                 }
             }
             Component {
                 id: weatherW
                 ColumnLayout {
+                    spacing: 8
+                    WHero { title: "—°"; subtitle: i18n("No weather source connected yet") }
                     RowLayout {
-                        Kirigami.Icon { source: "weather-none-available"; Layout.preferredWidth: Kirigami.Units.iconSizes.medium; Layout.preferredHeight: Layout.preferredWidth }
-                        Kirigami.Heading { level: 1; text: "—°" }
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Repeater {
+                            model: [i18n("Now"), i18n("Today"), i18n("Tomorrow")]
+                            delegate: WTile {
+                                required property string modelData
+                                implicitHeight: 48
+                                ColumnLayout {
+                                    spacing: 1
+                                    Layout.fillWidth: true
+                                    PC3.Label { text: modelData; font.pixelSize: 11; opacity: 0.6 }
+                                    PC3.Label { text: "—"; font.family: "monospace"; font.pixelSize: 13; font.bold: true }
+                                }
+                            }
+                        }
                     }
-                    PC3.Label { text: i18n("No weather source connected yet"); opacity: 0.6; font: Kirigami.Theme.smallFont }
                 }
             }
             Component {
                 id: newsW
                 ColumnLayout {
+                    spacing: 8
+                    WHero { title: i18n("Daily brief"); subtitle: i18n("No news source connected yet") }
                     Repeater {
                         model: 3
-                        delegate: Rectangle { Layout.fillWidth: true; Layout.preferredHeight: Kirigami.Units.smallSpacing * 2; radius: 2; color: Qt.alpha(Kirigami.Theme.textColor, 0.08) }
+                        delegate: WTile {
+                            Rectangle { Layout.preferredWidth: 6; Layout.preferredHeight: 6; radius: 3; color: Qt.alpha(Kirigami.Theme.textColor, 0.3) }
+                            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 8; radius: 4; color: Qt.alpha(Kirigami.Theme.textColor, 0.07) }
+                        }
                     }
-                    PC3.Label { text: i18n("No news source connected yet"); opacity: 0.6; font: Kirigami.Theme.smallFont }
                 }
             }
             Component {
                 id: aiusageW
                 ColumnLayout {
-                    RowLayout { PC3.Label { text: i18n("Tokens today"); opacity: 0.7; Layout.fillWidth: true } PC3.Label { text: "—" } }
-                    RowLayout { PC3.Label { text: i18n("Cache"); opacity: 0.7; Layout.fillWidth: true } PC3.Label { text: "—" } }
-                    PC3.Label { text: i18n("Not connected yet: comes from ZeroAI's status"); opacity: 0.6; font: Kirigami.Theme.smallFont; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                    spacing: 8
+                    WHero {
+                        title: i18n("— tokens today")
+                        subtitle: i18n("Not connected yet: comes from ZeroAI's status")
+                        action: "ZeroAI"
+                        actionIcon: root.widgetIconUrl("spark")
+                        onTriggered: root.openZero()
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Repeater {
+                            model: [i18n("Local tokens"), i18n("Cloud tokens"), i18n("Cache hits")]
+                            delegate: WTile {
+                                required property string modelData
+                                implicitHeight: 48
+                                ColumnLayout {
+                                    spacing: 1
+                                    Layout.fillWidth: true
+                                    PC3.Label { text: modelData; font.pixelSize: 11; opacity: 0.6; elide: Text.ElideRight; Layout.fillWidth: true }
+                                    PC3.Label { text: "—"; font.family: "monospace"; font.pixelSize: 13; font.bold: true }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             Component {
                 id: billingW
                 ColumnLayout {
-                    RowLayout { PC3.Label { text: i18n("This month"); opacity: 0.7; Layout.fillWidth: true } PC3.Label { text: "— / —" } }
-                    PC3.ProgressBar { Layout.fillWidth: true; from: 0; to: 1; value: 0; enabled: false }
-                    PC3.Label { text: i18n("Not connected yet: comes from ZeroAI's status"); opacity: 0.6; font: Kirigami.Theme.smallFont; wrapMode: Text.Wrap; Layout.fillWidth: true }
+                    spacing: 8
+                    WHero { title: i18n("— of $25"); subtitle: i18n("This month · not connected yet") }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 6
+                        radius: 3
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        Repeater {
+                            model: [i18n("Spent"), i18n("Left"), i18n("Forecast")]
+                            delegate: WTile {
+                                required property string modelData
+                                implicitHeight: 48
+                                ColumnLayout {
+                                    spacing: 1
+                                    Layout.fillWidth: true
+                                    PC3.Label { text: modelData; font.pixelSize: 11; opacity: 0.6 }
+                                    PC3.Label { text: "—"; font.family: "monospace"; font.pixelSize: 13; font.bold: true }
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
