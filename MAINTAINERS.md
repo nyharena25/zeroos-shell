@@ -8,11 +8,12 @@ The owner maintains every component; an agent is named only as the last writer (
 | Component | Paths | Maintainer | Last writer | Design document | Decision rows |
 |---|---|---|---|---|---|
 | Global theme (look-and-feel, colours, Plasma style, wallpaper, mark, panel layout) | `theme/`, `tools/make-colors.py`, `tools/make-aurorae.py`, `tools/make-wallpaper.py` | The owner | Claude Code | `zeroos-theme.md` (version 2) | OS-38, OS-42, OS-67, OS-72, OS-211, OS-213, OS-222, OS-223 |
-| Status bar: ZeroAI pill | `plasmoids/org.zeroos.zeroai/` | The owner | Claude Code | `zeroos-status-bar.md` (version 1) | OS-64, OS-65, OS-73, OS-186 |
-| Status bar: resource chips | `plasmoids/org.zeroos.resources/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-38, OS-40, OS-64, OS-73 |
+| Status bar: ZeroAI pill | `plasmoids/org.zeroos.zeroai/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-64, OS-65, OS-73, OS-186, OS-224 |
+| Status bar: resource chips | `plasmoids/org.zeroos.resources/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-38, OS-40, OS-64, OS-73, OS-224 |
 | Status bar: GPU helper | `helpers/zeroos-gpu-status/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-40, OS-64, OS-73, OS-187 |
-| Status bar: Spaces indicator | `plasmoids/org.zeroos.spaces/` | The owner | Claude Code | `zeroos-status-bar.md` | OS-39, OS-64, OS-73 |
-| Status bar: layout control | `plasmoids/org.zeroos.layoutengine/` | The owner | Claude Code | `zeroos-status-bar.md`, `zeroos-layouts.md` | OS-64, OS-73, OS-126 |
+| Status bar: Spaces indicator | `plasmoids/org.zeroos.spaces/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-39, OS-64, OS-73, OS-224 |
+| Status bar: layout control | `plasmoids/org.zeroos.layoutengine/` | The owner | Claude Code | `zeroos-status-bar.md`, `zeroos-layouts.md` | OS-64, OS-73, OS-126, OS-224 |
+| Status bar: theme switcher | `plasmoids/org.zeroos.themeswitch/` | The owner | Claude Code | `zeroos-status-bar.md` (version 2) | OS-64, OS-199, OS-211, OS-224 |
 | Navigation spine | `plasmoids/org.zeroos.spine/` | The owner | Claude Code | `zeroos-spine.md` (version 2) | OS-38, OS-42, OS-64, OS-74, OS-188 |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | The owner | Claude Code | `zeroos-layouts.md` (version 1) | OS-38, OS-70, OS-126 |
 | Spaces | `spaces/` | The owner | Claude Code | `zeroos-spaces.md` (version 1) | OS-39, OS-66, OS-75 |

@@ -95,8 +95,12 @@ PlasmoidItem {
     // Another display's instance may have changed the file: read it again when the popup opens.
     onExpandedChanged: if (expanded) reload()
 
+    // The chip of status bar version 2 (section 17.1): an icon and the current Space's preset name.
     compactRepresentation: PC3.ToolButton {
         icon.name: "view-grid"
+        text: root.presetLabel(root.preset)
+        display: PC3.AbstractButton.TextBesideIcon
+        Layout.minimumWidth: implicitWidth   // the panel would give a square, icon-only slot
         onClicked: root.expanded = !root.expanded
     }
 

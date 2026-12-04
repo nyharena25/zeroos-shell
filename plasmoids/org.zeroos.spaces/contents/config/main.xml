@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings of org.zeroos.spaces (zeroos-status-bar.md version 2, section 17.1). -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- "spaces": the dots and the current Space's number and name (default).
+         "brand": the ZeroOS button (mark and "ZeroOS") that switches to Home.
+         Any other value is treated as "spaces". -->
+    <entry name="role" type="String">
+      <default>spaces</default>
+    </entry>
+  </group>
+</kcfg>

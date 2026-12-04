@@ -1,6 +1,8 @@
-// ZeroOS Spaces indicator (docs/os/components/zeroos-status-bar.md, OS-39, OS-73): Spaces are
-// KWin virtual desktops. Click a dot to switch; scroll to move between Spaces. Switching invokes
-// KWin's own shortcuts over D-Bus from QML; no command runs (OS-64, OS-186).
+// ZeroOS Spaces indicator (docs/os/components/zeroos-status-bar.md version 2, section 17.1;
+// OS-39, OS-73, OS-212, OS-221): Spaces are KWin virtual desktops. Click a dot to switch, scroll to
+// move between Spaces, click the Space's name to open the Workspaces overview. With the setting
+// role=brand the same package draws the ZeroOS button, which switches to Home. Everything goes
+// through KWin's own shortcuts over D-Bus from QML; no command runs (OS-64, OS-186).
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
@@ -19,9 +21,11 @@ PlasmoidItem {
     readonly property int currentIndex: spaces.desktopIds.indexOf(spaces.currentDesktop)
     /** Name of the current Space. */
     readonly property string currentName: currentIndex >= 0 ? spaces.desktopNames[currentIndex] : ""
+    /** True when this instance is the ZeroOS button (setting role=brand). */
+    readonly property bool brand: Plasmoid.configuration.role === "brand"
 
-    toolTipMainText: i18n("Spaces")
-    toolTipSubText: currentName
+    toolTipMainText: root.brand ? i18n("ZeroOS") : i18n("Spaces")
+    toolTipSubText: root.brand ? i18n("Go to Home (Meta+1)") : root.currentName
 
     /** Invokes one of KWin's own shortcuts by name; failures go to the journal. */
     function kwinShortcut(name) {
@@ -32,11 +36,50 @@ PlasmoidItem {
         });
     }
 
-    fullRepresentation: MouseArea {
-        Layout.minimumWidth: row.implicitWidth
+    /** Opens the Workspaces overview. Until org.zeroos.overview is installed this is KWin's
+     *  Overview effect, the fallback of zeroos-status-bar.md section 17.4. */
+    function openOverview() {
+        root.kwinShortcut("Overview");
+    }
+
+    fullRepresentation: root.brand ? brandButton : spacesRow
+
+    /** The ZeroOS button: the mark and "ZeroOS"; a click switches to Home (OS-221). */
+    Component {
+        id: brandButton
+        MouseArea {
+            Layout.minimumWidth: brandRow.implicitWidth
+            onClicked: root.kwinShortcut("Switch to Desktop 1")
+            RowLayout {
+                id: brandRow
+                anchors.centerIn: parent
+                spacing: Kirigami.Units.smallSpacing
+                Kirigami.Icon {
+                    source: "zeroos-logo"
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
+                }
+                PC3.Label { text: "ZeroOS"; font.weight: Font.DemiBold }
+            }
+        }
+    }
+
+    /** The dots and the current Space's number and name. */
+    Component {
+        id: spacesRow
+        MouseArea {
+        Layout.minimumWidth: row.implicitWidth + Kirigami.Units.largeSpacing * 2
         acceptedButtons: Qt.NoButton
         onWheel: (wheel) => root.kwinShortcut(wheel.angleDelta.y < 0 ? "Switch to Next Desktop" : "Switch to Previous Desktop")
 
+        // Thin separator before this group (status bar version 2, section 17.1).
+        Rectangle {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 14
+            color: Qt.alpha(Kirigami.Theme.textColor, 0.16)
+        }
         RowLayout {
             id: row
             anchors.centerIn: parent
@@ -65,7 +108,16 @@ PlasmoidItem {
                     }
                 }
             }
-            PC3.Label { text: root.currentName; opacity: 0.85 }
+            PC3.Label {
+                text: root.currentIndex >= 0 ? i18n("%1 / %2", root.currentIndex + 1, root.currentName) : ""
+                opacity: 0.85
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.openOverview()
+                }
+            }
+        }
         }
     }
 }

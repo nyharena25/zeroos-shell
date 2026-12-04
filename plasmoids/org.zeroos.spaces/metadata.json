@@ -3,12 +3,12 @@
     "KPlugin": {
         "Authors": [{ "Name": "ZeroOS" }],
         "Category": "Windows and Tasks",
-        "Description": "ZeroOS Spaces indicator: one dot per Space and the current Space's name",
+        "Description": "ZeroOS Spaces indicator: one dot per Space and the current Space's number and name; with role=brand, the ZeroOS button",
         "Icon": "virtual-desktops",
         "Id": "org.zeroos.spaces",
         "License": "Apache-2.0",
         "Name": "ZeroOS Spaces",
-        "Version": "0.1"
+        "Version": "0.2"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

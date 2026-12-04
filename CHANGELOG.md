@@ -13,7 +13,14 @@ moves (docs/dev/README.md, "Release").
   and Aurorae window frames (34 px titlebar, rounded corners, application icon, − □ ×). Every text
   colour pair reaches WCAG AA (V-SH63). `org.zeroos.desktop`, `ZeroOS.colors` and the `ZeroOS`
   Plasma style remain as Carbon Dusk, so existing settings and the image keep working.
-- Nested-session tests `theme` (V-SH61, V-SH62) and `desktop-probes` (V-SH60, V-SH68, V-SH73,
+- Status bar version 2 (`zeroos-status-bar.md` section 17, OS-224): three zones (ZeroOS button,
+  ZeroAI pill, Spaces "1 / Home" and preset chip; clock and bell centred; resource chips and the
+  new theme switcher), a temperature chip, the RAM chip in GiB, the Hardware Monitor popover with
+  60 s charts kept in memory, and thin separators between groups. The Plasma launcher is replaced
+  by the ZeroOS button. The pill always reads "ZeroAI" with a grey or green dot.
+- `org.zeroos.themeswitch`: shows the current theme and opens the Global Theme page (click or
+  Meta+T).
+- Nested-session tests `status-bar`, `theme` (V-SH61, V-SH62) and `desktop-probes` (V-SH60, V-SH68, V-SH73,
   V-SH88, V-SH90).
 
 ### Changed

@@ -8,26 +8,35 @@ for (var j = 0; j < desktopsArray.length; j++) {
 }
 
 // Ambient status bar on every display (owner, 2026-11-22: the spine and dock stay on the first).
-// Only the first display's bar holds the system tray, so tray icons are not duplicated.
+// Three zones (zeroos-status-bar.md version 2, section 17.1, OS-224): left, the ZeroOS button,
+// the ZeroAI pill, the Spaces and the layout preset; centre, the clock and the notification bell;
+// right, the resource chips, the theme switcher and, on the first display only, the system tray,
+// so tray icons are not duplicated. The two flexible spacers keep the centre group in the middle.
 function addStatusBar(screenIndex) {
     var bar = new Panel;
     bar.screen = screenIndex;
     bar.location = "top";
     bar.height = 36;   // zeroos-theme section 17.1 (V-SH62)
     bar.floating = true;
-    var launcher = bar.addWidget("org.kde.plasma.kickoff");
-    launcher.currentConfigGroup = ["General"];
-    launcher.writeConfig("icon", "zeroos-logo");
+    var brand = bar.addWidget("org.zeroos.spaces");
+    brand.currentConfigGroup = ["General"];
+    brand.writeConfig("role", "brand");
     bar.addWidget("org.zeroos.zeroai");
-    bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.zeroos.spaces");
-    bar.addWidget("org.zeroos.resources");
-    bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.zeroos.layoutengine");
-    if (screenIndex === 0) {
-        bar.addWidget("org.kde.plasma.systemtray");
-    }
+    bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.kde.plasma.digitalclock");
+    bar.addWidget("org.kde.plasma.notifications");
+    bar.addWidget("org.kde.plasma.panelspacer");
+    bar.addWidget("org.zeroos.resources");
+    var themes = bar.addWidget("org.zeroos.themeswitch");
+    if (screenIndex === 0) {
+        themes.globalShortcut = "Meta+T";   // OS-199; one instance holds the shortcut
+        var tray = bar.addWidget("org.kde.plasma.systemtray");
+        // The bell is in the centre group; keep it out of the tray (Plasma's own setting).
+        tray.currentConfigGroup = ["General"];
+        tray.writeConfig("hiddenItems", "org.kde.plasma.notifications");
+    }
 }
 for (var s = 0; s < screenCount; s++) {
     addStatusBar(s);

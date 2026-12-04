@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "ZeroOS" }],
+        "Category": "Appearance",
+        "Description": "ZeroOS theme switcher: shows the current ZeroOS theme and opens the Global Theme page",
+        "Icon": "preferences-desktop-theme-global",
+        "Id": "org.zeroos.themeswitch",
+        "License": "Apache-2.0",
+        "Name": "ZeroOS Theme Switcher",
+        "Version": "0.1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

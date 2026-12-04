@@ -68,6 +68,9 @@ the host's. Variables: `WIDTH`, `HEIGHT` (default 1600×900), `SETTLE` (seconds 
 | `gpu-chip` | `TESTS=gpu-chip dev/smoke.sh` | Resources plasmoid loads; helper publishes `State`; screenshots |
 | `spine` | `TESTS=spine dev/smoke.sh` | V-SH17, V-SH22, Activity and Library routes |
 | `bar-controls` | `TESTS=bar-controls dev/smoke.sh` | Spaces and layout plasmoids load; V-SH17; Space switch; V-SH55 read side |
+| `status-bar` | `TESTS=status-bar dev/smoke.sh` | Status bar version 2: four plasmoids load, V-SH17, three zones in order, one bell, Hardware Monitor opens and writes no file (V-SH66 file part); screenshots |
+| `theme` | `TESTS=theme dev/smoke.sh` | Panel thicknesses (V-SH62), Aurorae frames per theme (V-SH61), a screenshot of each theme |
+| `desktop-probes` | `TESTS=desktop-probes dev/smoke.sh` | Plasma feasibility probes V-SH60, V-SH68, V-SH73, V-SH88, V-SH90 |
 | `krunner-zeroai` | `TESTS=krunner-zeroai dev/smoke.sh` | KRunner loads the plugin; V-SH51; V-SH52 |
 | `phase3` | `TESTS=phase3 dev/smoke.sh` | Spaces from the defaults (V-SH40), starting rules (V-SH41), Split, Grid, groups, Organized, Space switch |
 | `multimonitor` | `OUTPUTS=2 TESTS=multimonitor dev/smoke.sh` | Patterns stay on the active display |

@@ -8,7 +8,7 @@ as usual and are not repeated here.
 
 | Term | Meaning |
 |---|---|
-| Status bar | The floating bar at the top of every display: launcher, ZeroAI pill, Spaces, resource chips, layout control, clock (tray on the first display only) |
+| Status bar | The floating bar at the top of every display, in three zones: left, the ZeroOS button, ZeroAI pill, Spaces and layout preset; centre, the clock and notification bell; right, the resource chips and theme switcher (tray on the first display only) |
 | Spine | The vertical icon rail on the left of the first display: Home, Spaces, Library, Activity, System, Settings |
 | Space | One of five named virtual desktops: Home, Development, Research, Creative, Personal |
 | Pattern | A one-time arrangement of the current Space: Split, Grid, Overlap |
@@ -24,19 +24,24 @@ ZeroAI.
 
 ### ZeroAI pill
 
-- **"ZeroAI off"** with a grey dot: Zero's session is not running. Nothing is broken; the desktop
-  works without it.
-- **"ZeroAI"** with a coloured dot, tooltip "Core unavailable": Zero's session runs, its core
-  arrives in phase P2.
+- **"ZeroAI"** with a grey dot, tooltip "ZeroAI off": Zero's session is not running. Nothing is
+  broken; the desktop works without it.
+- **"ZeroAI"** with a green dot, tooltip "Core unavailable": Zero's session runs, its core arrives
+  in phase P2. A red dot for a stopped core comes with the core's status in P2.
 - Click the pill for details; **Open intent surface** opens KRunner.
 
 ### Resource chips
 
 | Chip | Shows |
 |---|---|
-| CPU, RAM | Use in percent, with a ring; updated at most every 2 s |
-| GPU | Use in percent while the NVIDIA GPU is awake; **asleep** while it is powered down (it is never woken just to be read); **—** when no reading exists (see the tooltip) |
-| VRAM | Used video memory in GiB, only while the GPU is awake |
+| CPU | Use in percent, with a ring; updated at most every 2 s |
+| RAM | Memory used in GiB, with a ring for the percentage |
+| GPU | A green dot and **asleep** while the NVIDIA GPU is powered down (it is never woken just to be read); while it is awake, "4060" with its use in percent and a cyan ring; **—** when no reading exists (see the tooltip) |
+| Temp | Hottest CPU core in °C, with a small thermometer that turns from cyan to amber as it warms; **—** when the sensor gives nothing |
+
+Click the chips to open the **Hardware Monitor**: four charts (CPU, RAM, GPU, temperature) of the
+last 60 seconds. The history lives in memory only and starts empty each time the desktop starts;
+the GPU chart has a gap while the GPU sleeps. Press Escape or click elsewhere to close it.
 
 GPU tooltip messages: "GPU asleep (not woken to read it)"; "GPU awake, no reading available" (the
 driver gave no figures, the next reading comes within 15 s); "No NVIDIA GPU"; "GPU …" (the GPU
@@ -48,11 +53,22 @@ down when idle; the figures may be up to 15 s old (OS-187).
 ### Spaces indicator
 
 Click a dot to go to that Space; scroll over the dots for the next or previous Space; hover a dot
-for its name.
+for its name. The current Space shows as a bar, followed by its number and name ("1 / Home"); click
+the name for the Workspaces overview (KWin's Overview until the ZeroOS overview is installed).
+
+### ZeroOS button, clock and theme switcher
+
+- **ZeroOS** (left end): goes to Home. Apps start from the dock, KRunner (Alt+Space) or the
+  overview; the bar has no application menu.
+- **Clock and bell** (centre): the calendar and your notifications, as in Plasma. The Today hub
+  will open from the clock once it is installed.
+- **Theme switcher** (right): the current theme's swatch and name. Click it or press Meta+T to open
+  System Settings on the Global Theme page and pick another; Plasma does not let the bar switch
+  themes by itself (V-SH60).
 
 ### Layout control
 
-Click the grid button:
+Click the preset chip (grid icon and the current preset's name):
 
 - **Layout presets** for the current Space. Traditional: nothing happens to new windows.
   Organized: the Space is kept in a grid as windows open and close (choosing it arranges the

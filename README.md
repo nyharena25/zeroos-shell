@@ -19,7 +19,8 @@ commit pinned in its `shell.ref` (OS-185) and so far copies only the theme.
 | ZeroAI pill | `plasmoids/org.zeroos.zeroai/` | `zeroos-status-bar.md` | Aligned (PR #2) |
 | Resource chips and GPU helper | `plasmoids/org.zeroos.resources/`, `helpers/zeroos-gpu-status/` | `zeroos-status-bar.md` | Aligned (PR #3) |
 | Navigation spine | `plasmoids/org.zeroos.spine/` | `zeroos-spine.md` | Aligned (PR #4) |
-| Spaces indicator and layout control | `plasmoids/org.zeroos.spaces/`, `plasmoids/org.zeroos.layoutengine/` | `zeroos-status-bar.md`, `zeroos-layouts.md` | Aligned (PR #5) |
+| Spaces indicator and layout control | `plasmoids/org.zeroos.spaces/`, `plasmoids/org.zeroos.layoutengine/` | `zeroos-status-bar.md`, `zeroos-layouts.md` | Aligned (PR #5); status bar version 2 |
+| Theme switcher | `plasmoids/org.zeroos.themeswitch/` | `zeroos-status-bar.md` version 2, `zeroos-theme.md` version 2 | Aligned |
 | KWin layout script | `kwin/scripts/org.zeroos.layouts/` | `zeroos-layouts.md` | Aligned for presets (PR #5) |
 | ZeroAI KRunner runner | `krunner/` | `zeroos-krunner-zeroai.md` | Aligned (PR #6) |
 | Spaces | `spaces/` | `zeroos-spaces.md` | Aligned (PR #8): KWin defaults in `/etc/xdg`, no code at login |
@@ -41,7 +42,7 @@ presets after a real KWin restart and login (V-SH55).
 | Path | What it holds |
 |---|---|
 | `theme/` | Four global themes (Carbon Dusk, Alabaster, Arctic Slate, Obsidian Violet) and `org.zeroos.desktop` with the panel layout: colour schemes, Plasma styles, Aurorae window frames, wallpaper, marks |
-| `plasmoids/` | The five ZeroOS plasmoids, each with its `README.md` |
+| `plasmoids/` | The six ZeroOS plasmoids, each with its `README.md` |
 | `kwin/scripts/org.zeroos.layouts/` | The layout engine (patterns, presets, groups) |
 | `helpers/zeroos-gpu-status/` | Rust user service for the GPU chip |
 | `krunner/` | Rust D-Bus runner for KRunner |
