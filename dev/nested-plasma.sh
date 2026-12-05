@@ -4,10 +4,11 @@
 #
 # Every run installs the working tree (./install.sh) into the session's own folders. The first
 # run, or RESET=1, also applies the ZeroOS look-and-feel and its panel layout, as a new account
-# gets them; later runs keep panel changes made inside the session. Build the Rust services first
-# (just build-helpers) to get the GPU chip and the ZeroAI runner.
+# gets them; later runs keep panel changes made inside the session. Each run first builds the Rust
+# helpers (just build-helpers: the GPU chip's helper, the ZeroAI runner, zeroos-gen); cargo rebuilds
+# only what changed. SKIP_BUILD=1 skips that step.
 # Environment: WIDTH, HEIGHT (default 1600x900), RESET=1, SETTLE (seconds, default 8),
-# ZEROOS_NESTED_HOME.
+# SKIP_BUILD=1, ZEROOS_NESTED_HOME.
 set -euo pipefail
 
 width=${WIDTH:-1600}
@@ -35,6 +36,14 @@ printf 'XDG_DESKTOP_DIR="%s"\n' "$desktop_dir" >"$XDG_CONFIG_HOME/user-dirs.dirs
 export XDG_CONFIG_DIRS="$XDG_CONFIG_HOME/kdedefaults:$xdg_defaults:${XDG_CONFIG_DIRS:-/etc/xdg}"
 export QT_QPA_PLATFORMTHEME=kde   # as startplasma does, so applications follow the colour scheme
 export PATH="$nested/bin:$PATH"
+
+# The Rust helpers, so install.sh finds them; a failed build only loses the GPU chip and the runner.
+if [[ "${SKIP_BUILD:-0}" != 1 ]]; then
+  echo "Building the Rust helpers (just build-helpers; SKIP_BUILD=1 skips)…" >&2
+  if ! (cd "$here" && just build-helpers) >"$nested/build-helpers.log" 2>&1; then
+    echo "note: just build-helpers failed; see $nested/build-helpers.log" >&2
+  fi
+fi
 
 # Compiled QML modules go to a folder on QML_IMPORT_PATH, which plasmashell reads.
 export QML_IMPORT_PATH="$nested/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"

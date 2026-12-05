@@ -101,7 +101,7 @@ PlasmoidItem {
 
     Component.onCompleted: reload()
     // Another display's instance may have changed the file: read it again when the popup opens.
-    onExpandedChanged: if (expanded) reload()
+    onExpandedChanged: if (root.expanded) root.reload()
 
     // The chip of status bar version 2 (section 17.1): an icon and the current Space's preset name.
     compactRepresentation: PC3.ToolButton {

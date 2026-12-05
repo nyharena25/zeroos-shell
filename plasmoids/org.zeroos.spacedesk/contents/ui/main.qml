@@ -426,7 +426,8 @@ PlasmoidItem {
     DBus.Properties {
         id: zeroStatus
         busType: DBus.BusType.Session
-        service: root.mode === "cloud" ? "org.zeroos.zeroai.Session1" : ""
+        // Only on Cloud and only while the core owns its name (an absent name logs an error).
+        service: root.mode === "cloud" && sessionWatcher.registered ? "org.zeroos.zeroai.Session1" : ""
         path: "/org/zeroos/zeroai/Status"
         iface: "org.zeroos.zeroai.Status1"
     }

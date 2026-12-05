@@ -133,7 +133,8 @@ PlasmoidItem {
     DBus.Properties {
         id: zeroStatus
         busType: DBus.BusType.Session
-        service: "org.zeroos.zeroai.Session1"
+        // Read only while the core owns its name: asking an absent name logs an error each time.
+        service: sessionWatcher.registered ? "org.zeroos.zeroai.Session1" : ""
         path: "/org/zeroos/zeroai/Status"
         iface: "org.zeroos.zeroai.Status1"
     }
