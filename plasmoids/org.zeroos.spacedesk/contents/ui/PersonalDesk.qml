@@ -32,16 +32,25 @@ Item {
      *  placed for Spaces that show the spine; on Personal the spine is hidden and the applet moves
      *  left, so the desk reaches out to the screen's right edge instead of leaving a strip. */
     property int reach: 0
+    /** Pixels between the desk's bottom and the screen's, beyond the gap: the strip beside the
+     *  dock. The sidebar and MemryNote run down into it; the two middle columns stop above the
+     *  dock's private input, which floats over their width (OS-259). */
+    property int reachDown: 0
 
-    /** Recomputes reach from where the desk sits on its screen. */
+    /** Recomputes reach and reachDown from where the desk sits on its screen. */
     function measure() {
         const left = pd.mapToGlobal(0, 0).x - pd.Screen.virtualX;
         pd.reach = Math.max(0, Math.round(pd.Screen.width - left - pd.width - pd.gap));
+        const top = pd.mapToGlobal(0, 0).y - pd.Screen.virtualY;
+        pd.reachDown = Math.max(0, Math.round(pd.Screen.height - top - pd.height - pd.gap));
     }
 
     onVisibleChanged: if (visible) Qt.callLater(pd.measure)
     onWidthChanged: Qt.callLater(pd.measure)
     Component.onCompleted: Qt.callLater(pd.measure)
+    // Plasma moves the desk when the spine hides on Personal, after it is shown and without a
+    // size change: measure again every second while the desk is shown.
+    Timer { interval: 1000; running: pd.visible; repeat: true; onTriggered: pd.measure() }
 
     /** Desktop entries Element uses for its notifications (Flatpak and native). */
     readonly property var elementEntries: ["im.riot.Riot", "element-desktop", "io.element.Element"]
@@ -249,6 +258,7 @@ Item {
         anchors.fill: parent
         anchors.margins: pd.gap
         anchors.rightMargin: pd.gap - pd.reach
+        anchors.bottomMargin: pd.gap - pd.reachDown
         spacing: pd.gap
 
         // ── Sidebar: the Personal applications, today, and the Important list ────────────────
@@ -358,6 +368,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 1
+            Layout.bottomMargin: pd.reachDown   // stop above the dock
             spacing: pd.gap
 
             // Agenda: the week and today's events.
@@ -447,6 +458,7 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredWidth: 1
+            Layout.bottomMargin: pd.reachDown   // stop above the dock
             spacing: pd.gap
 
             // Notifications: everything except Element's messages.
